@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from flask import Flask, render_template
+from flask import Flask, render_template, session
 
+from .bookmarks import bookmarked_urls
 from .config import Config
 from .news import CATEGORIES
 
@@ -23,11 +24,14 @@ def create_app(test_config: dict | None = None) -> Flask:
     app.register_blueprint(bp)
 
     @app.context_processor
-    def inject_navigation() -> dict[str, dict[str, str]]:
+    def inject_navigation() -> dict[str, object]:
+        saved_urls = bookmarked_urls(session)
         return {
             "categories": {
                 slug: meta["label"] for slug, meta in CATEGORIES.items()
-            }
+            },
+            "bookmarked_urls": saved_urls,
+            "bookmark_count": len(saved_urls),
         }
 
     @app.template_filter("format_datetime")

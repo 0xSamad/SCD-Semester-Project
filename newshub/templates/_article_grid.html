@@ -1,5 +1,6 @@
 <div class="article-grid">
   {% for article in articles %}
+    {% set is_bookmarked = article.url in bookmarked_urls %}
     <article class="article-card">
       {% if article.image_url %}
         <a class="card-image" href="{{ article.url }}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
@@ -21,9 +22,25 @@
         {% if article.description %}
           <p class="card-description">{{ article.description }}</p>
         {% endif %}
-        <a class="read-more" href="{{ article.url }}" target="_blank" rel="noopener noreferrer">
-          Read full article <span aria-hidden="true">→</span>
-        </a>
+        <div class="card-actions">
+          <a class="read-more" href="{{ article.url }}" target="_blank" rel="noopener noreferrer">
+            Read full article <span aria-hidden="true">→</span>
+          </a>
+          <form class="bookmark-form" action="{{ url_for('main.bookmark_toggle') }}" method="post">
+            <input type="hidden" name="title" value="{{ article.title }}">
+            <input type="hidden" name="source" value="{{ article.source }}">
+            <input type="hidden" name="url" value="{{ article.url }}">
+            <input type="hidden" name="description" value="{{ article.description }}">
+            <input type="hidden" name="published_at" value="{{ article.published_at.isoformat() if article.published_at else '' }}">
+            <input type="hidden" name="image_url" value="{{ article.image_url or '' }}">
+            <input type="hidden" name="next" value="{{ request.full_path if request.query_string else request.path }}">
+            <button class="bookmark-button{% if is_bookmarked %} is-bookmarked{% endif %}"
+                    type="submit"
+                    aria-pressed="{{ 'true' if is_bookmarked else 'false' }}">
+              {{ "Saved" if is_bookmarked else "Bookmark" }}
+            </button>
+          </form>
+        </div>
       </div>
     </article>
   {% endfor %}
