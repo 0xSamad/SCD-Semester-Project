@@ -1,8 +1,9 @@
 """News retrieval and normalization for NewsHub.
 
-The application uses the NewsAPI.org top-headlines endpoint. Keeping the HTTP
-and response-parsing code in one module makes the web routes easy to test and
-lets us swap in another provider later without changing the interface.
+The application uses the NewsAPI.org top-headlines endpoint for categories and
+the everything endpoint for keyword searches. Keeping the HTTP and
+response-parsing code in one module makes the web routes easy to test and lets
+us swap in another provider later without changing the interface.
 """
 
 from __future__ import annotations
@@ -14,7 +15,8 @@ from typing import Any
 
 import requests
 
-NEWS_API_ENDPOINT = "https://newsapi.org/v2/top-headlines"
+NEWS_TOP_HEADLINES_ENDPOINT = "https://newsapi.org/v2/top-headlines"
+NEWS_EVERYTHING_ENDPOINT = "https://newsapi.org/v2/everything"
 DEFAULT_PAGE_SIZE = 12
 DEFAULT_TIMEOUT = 10.0
 USER_AGENT = "NewsHub/0.1 (Software Construction and Development project)"
@@ -43,6 +45,10 @@ class InvalidCategoryError(NewsError):
 
 class NewsServiceError(NewsError):
     """Raised when the upstream news service fails or returns bad data."""
+
+
+class InvalidQueryError(NewsError):
+    """Raised when a search is submitted without a keyword."""
 
 
 @dataclass(frozen=True)
@@ -89,6 +95,62 @@ def fetch_top_headlines(
     except KeyError as exc:
         raise InvalidCategoryError(f"Unknown news category: {category}") from exc
 
+    params = {
+        "category": api_category,
+        "language": "en",
+        "pageSize": _clamp_page_size(page_size),
+    }
+    return _fetch_articles(
+        NEWS_TOP_HEADLINES_ENDPOINT,
+        params,
+        api_key=api_key,
+        timeout=timeout,
+        session=session,
+    )
+
+
+def fetch_search_results(
+    query: str,
+    *,
+    api_key: str | None = None,
+    page_size: int = DEFAULT_PAGE_SIZE,
+    timeout: float = DEFAULT_TIMEOUT,
+    session: requests.Session | None = None,
+) -> list[Article]:
+    """Search recent articles for a keyword.
+
+    NewsAPI.org recommends its everything endpoint for keyword searches. The
+    results are sorted newest first so the search page matches the category
+    pages.
+    """
+    cleaned_query = query.strip()
+    if not cleaned_query:
+        raise InvalidQueryError("Enter a keyword to search for news.")
+
+    params = {
+        "q": cleaned_query,
+        "language": "en",
+        "sortBy": "publishedAt",
+        "pageSize": _clamp_page_size(page_size),
+    }
+    return _fetch_articles(
+        NEWS_EVERYTHING_ENDPOINT,
+        params,
+        api_key=api_key,
+        timeout=timeout,
+        session=session,
+    )
+
+
+def _fetch_articles(
+    endpoint: str,
+    params: dict[str, object],
+    *,
+    api_key: str | None,
+    timeout: float,
+    session: requests.Session | None,
+) -> list[Article]:
+    """Request one endpoint and return its normalized articles."""
     key = (
         api_key if api_key is not None else os.environ.get("NEWS_API_KEY", "")
     ).strip()
@@ -97,18 +159,11 @@ def fetch_top_headlines(
             "NewsAPI key is not configured. Add NEWS_API_KEY to your .env file."
         )
 
-    params = {
-        "category": api_category,
-        "language": "en",
-        "pageSize": max(1, min(int(page_size), 100)),
-        "apiKey": key,
-    }
-
     client = session or requests.Session()
     try:
         response = client.get(
-            NEWS_API_ENDPOINT,
-            params=params,
+            endpoint,
+            params={**params, "apiKey": key},
             timeout=timeout,
             headers={"User-Agent": USER_AGENT},
         )
@@ -141,6 +196,15 @@ def fetch_top_headlines(
         if article is not None:
             normalized.append(article)
     return normalized
+
+
+def _clamp_page_size(page_size: int) -> int:
+    """Keep the requested page size inside the range NewsAPI accepts."""
+    try:
+        value = int(page_size)
+    except (TypeError, ValueError):
+        return DEFAULT_PAGE_SIZE
+    return max(1, min(value, 100))
 
 
 def _normalize_article(item: Any) -> Article | None:

@@ -82,7 +82,7 @@ def test_fetch_top_headlines_normalizes_articles(sample_payload):
     assert article.published_at.tzinfo == timezone.utc
 
     call = session.calls[0]
-    assert call["url"] == news.NEWS_API_ENDPOINT
+    assert call["url"] == news.NEWS_TOP_HEADLINES_ENDPOINT
     assert call["kwargs"]["params"]["category"] == "technology"
     assert call["kwargs"]["params"]["apiKey"] == "test-key"
     assert call["kwargs"]["params"]["pageSize"] == 5
@@ -136,3 +136,52 @@ def test_fetch_top_headlines_handles_empty_results():
     assert news.fetch_top_headlines(
         "technology", api_key="test-key", session=session
     ) == []
+
+
+def test_fetch_search_results_uses_everything_endpoint(sample_payload):
+    session = FakeSession(FakeResponse(sample_payload))
+
+    articles = news.fetch_search_results(
+        "  climate policy  ",
+        api_key="test-key",
+        page_size=7,
+        session=session,
+    )
+
+    assert len(articles) == 1
+    assert articles[0].title == "A headline from the API"
+
+    call = session.calls[0]
+    assert call["url"] == news.NEWS_EVERYTHING_ENDPOINT
+    assert call["kwargs"]["params"]["q"] == "climate policy"
+    assert call["kwargs"]["params"]["language"] == "en"
+    assert call["kwargs"]["params"]["sortBy"] == "publishedAt"
+    assert call["kwargs"]["params"]["pageSize"] == 7
+    assert call["kwargs"]["params"]["apiKey"] == "test-key"
+
+
+def test_fetch_search_results_rejects_blank_query():
+    with pytest.raises(news.InvalidQueryError):
+        news.fetch_search_results("   ", api_key="test-key")
+
+
+def test_fetch_search_results_requires_an_api_key(monkeypatch):
+    monkeypatch.delenv("NEWS_API_KEY", raising=False)
+
+    with pytest.raises(news.NewsConfigurationError):
+        news.fetch_search_results("flask", session=FakeSession())
+
+
+def test_fetch_search_results_reports_api_errors():
+    payload = {
+        "status": "error",
+        "code": "rateLimited",
+        "message": "You have made too many requests.",
+    }
+
+    with pytest.raises(news.NewsServiceError, match="too many"):
+        news.fetch_search_results(
+            "flask",
+            api_key="test-key",
+            session=FakeSession(FakeResponse(payload, status_code=429)),
+        )

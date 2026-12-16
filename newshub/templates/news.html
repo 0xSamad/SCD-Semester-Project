@@ -3,55 +3,20 @@
 {% block title %}{{ category_label }} — NewsHub{% endblock %}
 
 {% block content %}
-  <section class="page-heading">
-    <p class="eyebrow">Top headlines</p>
-    <h1>{{ category_label }}</h1>
-    <p class="lede">The latest {{ category_label|lower }} stories, gathered from publishers around the world.</p>
+  <section class="page-heading page-heading-row">
+    <div>
+      <p class="eyebrow">Top headlines</p>
+      <h1>{{ category_label }}</h1>
+      <p class="lede">The latest {{ category_label|lower }} stories, gathered from publishers around the world.</p>
+    </div>
+    <a class="button button-secondary" href="{{ url_for('main.category', category=active_category) }}">Refresh</a>
   </section>
 
   {% if error_message %}
-    <div class="notice notice-error" role="alert">
-      <h2>News could not be loaded</h2>
-      <p>{{ error_message }}</p>
-      {% if "NEWS_API_KEY" in error_message %}
-        <p class="notice-hint">
-          Get a free developer key at
-          <a href="https://newsapi.org/register" target="_blank" rel="noopener noreferrer">newsapi.org/register</a>
-          and add it to your <code>.env</code> file as <code>NEWS_API_KEY</code>, then reload this page.
-        </p>
-      {% endif %}
-    </div>
+    {% include "_error_notice.html" %}
   {% elif articles %}
-    <div class="article-grid">
-      {% for article in articles %}
-        <article class="article-card">
-          {% if article.image_url %}
-            <a class="card-image" href="{{ article.url }}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-              <img src="{{ article.image_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
-            </a>
-          {% else %}
-            <div class="card-image card-image-placeholder" aria-hidden="true">
-              <span>{{ category_label }}</span>
-            </div>
-          {% endif %}
-          <div class="card-body">
-            <p class="card-meta">
-              <span class="source">{{ article.source }}</span>
-              <span>{{ article.published_at|format_datetime }}</span>
-            </p>
-            <h2 class="card-title">
-              <a href="{{ article.url }}" target="_blank" rel="noopener noreferrer">{{ article.title }}</a>
-            </h2>
-            {% if article.description %}
-              <p class="card-description">{{ article.description }}</p>
-            {% endif %}
-            <a class="read-more" href="{{ article.url }}" target="_blank" rel="noopener noreferrer">
-              Read full article <span aria-hidden="true">→</span>
-            </a>
-          </div>
-        </article>
-      {% endfor %}
-    </div>
+    {% set placeholder_label = category_label %}
+    {% include "_article_grid.html" %}
   {% else %}
     <div class="notice notice-empty">
       <h2>No headlines right now</h2>

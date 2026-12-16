@@ -1,0 +1,11 @@
+<div class="notice notice-error" role="alert">
+  <h2>News could not be loaded</h2>
+  <p>{{ error_message }}</p>
+  {% if "NEWS_API_KEY" in error_message %}
+    <p class="notice-hint">
+      Get a free developer key at
+      <a href="https://newsapi.org/register" target="_blank" rel="noopener noreferrer">newsapi.org/register</a>
+      and add it to your <code>.env</code> file as <code>NEWS_API_KEY</code>, then reload this page.
+    </p>
+  {% endif %}
+</div>

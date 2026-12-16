@@ -1,0 +1,30 @@
+<div class="article-grid">
+  {% for article in articles %}
+    <article class="article-card">
+      {% if article.image_url %}
+        <a class="card-image" href="{{ article.url }}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+          <img src="{{ article.image_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+        </a>
+      {% else %}
+        <div class="card-image card-image-placeholder" aria-hidden="true">
+          <span>{{ placeholder_label }}</span>
+        </div>
+      {% endif %}
+      <div class="card-body">
+        <p class="card-meta">
+          <span class="source">{{ article.source }}</span>
+          <span>{{ article.published_at|format_datetime }}</span>
+        </p>
+        <h2 class="card-title">
+          <a href="{{ article.url }}" target="_blank" rel="noopener noreferrer">{{ article.title }}</a>
+        </h2>
+        {% if article.description %}
+          <p class="card-description">{{ article.description }}</p>
+        {% endif %}
+        <a class="read-more" href="{{ article.url }}" target="_blank" rel="noopener noreferrer">
+          Read full article <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </article>
+  {% endfor %}
+</div>

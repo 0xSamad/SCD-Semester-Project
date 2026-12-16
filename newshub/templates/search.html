@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}{% if query %}Search: {{ query }}{% else %}Search{% endif %} — NewsHub{% endblock %}
+
+{% block content %}
+  <section class="page-heading page-heading-row">
+    <div>
+      <p class="eyebrow">Search</p>
+      {% if query %}
+        <h1>Results for “{{ query }}”</h1>
+        <p class="lede">Recent stories matching your keyword, newest first.</p>
+      {% else %}
+        <h1>Search NewsHub</h1>
+        <p class="lede">Enter a keyword to find headlines across Technology, Sports, Business, and World news.</p>
+      {% endif %}
+    </div>
+    {% if query %}
+      <a class="button button-secondary" href="{{ url_for('main.search', q=query) }}">Refresh</a>
+    {% endif %}
+  </section>
+
+  {% if error_message %}
+    {% include "_error_notice.html" %}
+  {% elif query and articles %}
+    {% set placeholder_label = "News" %}
+    {% include "_article_grid.html" %}
+  {% elif query %}
+    <div class="notice notice-empty">
+      <h2>No matching headlines</h2>
+      <p>No articles matched “{{ query }}”. Try a different keyword or browse a category.</p>
+    </div>
+  {% else %}
+    <div class="notice notice-empty">
+      <h2>Start with a keyword</h2>
+      <p>Search for a topic such as “artificial intelligence”, “climate”, or “stock market”.</p>
+    </div>
+  {% endif %}
+{% endblock %}

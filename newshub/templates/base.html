@@ -14,15 +14,23 @@
         <span class="brand-mark" aria-hidden="true">N</span>
         <span class="brand-name">NewsHub</span>
       </a>
-      <nav class="category-nav" aria-label="News categories">
-        {% for slug, label in categories.items() %}
-          <a class="nav-link{% if active_category == slug %} is-active{% endif %}"
-             href="{{ url_for('main.category', category=slug) }}"
-             {% if active_category == slug %}aria-current="page"{% endif %}>
-            {{ label }}
-          </a>
-        {% endfor %}
-      </nav>
+      <div class="header-tools">
+        <nav class="category-nav" aria-label="News categories">
+          {% for slug, label in categories.items() %}
+            <a class="nav-link{% if active_category == slug %} is-active{% endif %}"
+               href="{{ url_for('main.category', category=slug) }}"
+               {% if active_category == slug %}aria-current="page"{% endif %}>
+              {{ label }}
+            </a>
+          {% endfor %}
+        </nav>
+        <form class="search-form" action="{{ url_for('main.search') }}" method="get" role="search">
+          <label class="visually-hidden" for="site-search">Search news</label>
+          <input id="site-search" type="search" name="q" value="{{ request.args.get('q', '') }}"
+                 placeholder="Search news" maxlength="100" autocomplete="off">
+          <button class="search-button" type="submit">Search</button>
+        </form>
+      </div>
     </div>
   </header>
 
