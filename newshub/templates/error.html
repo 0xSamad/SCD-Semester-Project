@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} — NewsHub{% endblock %}
+
+{% block content %}
+  <section class="empty-state">
+    <p class="eyebrow">Error {{ status_code }}</p>
+    <h1>{{ title }}</h1>
+    <p class="lede">{{ message }}</p>
+    <a class="button" href="{{ url_for('main.index') }}">Back to headlines</a>
+  </section>
+{% endblock %}
