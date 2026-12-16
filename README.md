@@ -11,7 +11,7 @@ The project is developed incrementally using software engineering principles, Gi
 ## Objectives
 
 - Provide news headlines from multiple categories in one place.
-- Allow users to browse news by category.
+- Allow users to browse news by category or search for a keyword.
 - Display relevant article information, such as headlines, sources, publication dates, descriptions, and images when available.
 - Provide links to original articles for complete news coverage.
 - Practice collaborative software development, requirements engineering, and version control.
@@ -23,11 +23,11 @@ The first working version of the application is in place:
 - [x] Flask application factory and development entry point.
 - [x] NewsAPI.org integration with category mapping.
 - [x] Category navigation for Technology, Sports, Business, and World.
+- [x] Keyword-based news search with a newest-first results page.
+- [x] One-click refresh for category and search results.
 - [x] Headline cards with source, publication date, description, image, and original article links.
 - [x] Friendly messages for missing API keys, API failures, and empty results.
-- [x] Unit and route tests with pytest.
-- [ ] Keyword-based news search.
-- [ ] News refresh control.
+- [x] 23 unit and route tests with pytest.
 - [ ] Optional article bookmarking.
 - [ ] Final UI polish and release tag.
 
@@ -48,12 +48,15 @@ SCD-Semester-Project/
 │   ├── __init__.py          # application factory
 │   ├── config.py            # environment-based configuration
 │   ├── news.py              # NewsAPI client and article normalization
-│   ├── routes.py            # category routes
+│   ├── routes.py            # category and search routes
 │   ├── static/css/style.css
 │   └── templates/
+│       ├── _article_grid.html
+│       ├── _error_notice.html
 │       ├── base.html
 │       ├── error.html
-│       └── news.html
+│       ├── news.html
+│       └── search.html
 ├── tests/
 │   ├── conftest.py
 │   ├── test_news.py
@@ -139,9 +142,10 @@ pytest
 ## How It Works
 
 1. `newshub/news.py` validates the category, requests the matching NewsAPI.org category, and normalizes each article into an `Article` object.
-2. `newshub/routes.py` serves `/` (which redirects to Technology) and `/news/<category>`.
-3. The templates render a responsive card grid. Articles without images receive a category placeholder, and unusable articles are skipped.
-4. API and configuration errors are caught at the route boundary and displayed as friendly notices.
+2. Keyword searches use the NewsAPI.org everything endpoint, sorted newest first.
+3. `newshub/routes.py` serves `/` (which redirects to Technology), `/news/<category>`, and `/search?q=<keyword>`.
+4. The templates render a responsive card grid. Articles without images receive a category placeholder, and unusable articles are skipped.
+5. API and configuration errors are caught at the route boundary and displayed as friendly notices.
 
 ### Categories and API mapping
 
@@ -152,9 +156,11 @@ pytest
 | `/news/business` | Business | `business` |
 | `/news/world` | World | `general` |
 
+Search is available at `/search?q=<keyword>` or through the search box in the header.
+
 ### News API notes
 
-- NewsHub uses the [NewsAPI.org](https://newsapi.org) top-headlines endpoint.
+- NewsHub uses the [NewsAPI.org](https://newsapi.org) top-headlines endpoint for categories and the everything endpoint for keyword search.
 - The free developer plan is intended for development and has request limits.
 - If the key is missing, the application explains how to configure it instead of failing with a traceback.
 
@@ -178,9 +184,9 @@ The team uses Git and GitHub to collaborate on the project.
 
 ## Project Status
 
-**Current phase:** Core application in development.
+**Current phase:** Feature-complete core, preparing for final review.
 
-The first working version of NewsHub is implemented: category browsing, live headline retrieval, article links, and error handling are in place and covered by automated tests. Keyword search, refresh, bookmarking, final UI polish, and the release tag remain.
+NewsHub now supports category browsing, keyword search, refresh controls, article links, and friendly error handling, all covered by 23 automated tests. Optional bookmarking, final polish, and a release tag remain.
 
 ## Course Information
 

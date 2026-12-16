@@ -63,14 +63,14 @@ NewsHub aims to provide a single, simple interface where users can browse headli
 
 | ID | Task | Priority | Status |
 |---|---|---|---|
-| PB-01 | Create and organize the GitHub repository. | High | In progress |
-| PB-02 | Prepare the README and requirements document. | High | In progress |
-| PB-03 | Set up the Flask application. | High | Planned |
-| PB-04 | Integrate a news API. | High | Planned |
-| PB-05 | Implement news categories and headline display. | High | Planned |
-| PB-06 | Add original article links and error handling. | High | Planned |
-| PB-07 | Implement keyword search and refresh. | Medium | Planned |
-| PB-08 | Add optional bookmarking functionality. | Low | Planned |
+| PB-01 | Create and organize the GitHub repository. | High | Done |
+| PB-02 | Prepare the README and requirements document. | High | Done |
+| PB-03 | Set up the Flask application. | High | Done |
+| PB-04 | Integrate a news API. | High | Done |
+| PB-05 | Implement news categories and headline display. | High | Done |
+| PB-06 | Add original article links and error handling. | High | Done |
+| PB-07 | Implement keyword search and refresh. | Medium | Done |
+| PB-08 | Add optional bookmarking functionality. | Low | To Do |
 
 *For the current task breakdown, suggested owners, and statuses, see [product-backlog.md](product-backlog.md).*
 

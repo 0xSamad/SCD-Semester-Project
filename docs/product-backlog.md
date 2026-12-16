@@ -19,21 +19,21 @@ This document breaks the initial NewsHub requirements into manageable developmen
 
 | ID | Task | Priority | Suggested Owner | Status |
 |---|---|---|---|---|
-| PB-01 | Review requirements and agree on the initial scope | Must Have | All members | In Progress |
-| PB-02 | Organize repository folders and project documentation | Must Have | Muhammad Mansoor | In Progress |
+| PB-01 | Review requirements and agree on the initial scope | Must Have | All members | Done |
+| PB-02 | Organize repository folders and project documentation | Must Have | Muhammad Mansoor | Done |
 | PB-03 | Set up the Flask application and entry point | Must Have | Abdul Samad | Done |
 | PB-04 | Select a suitable news API and document setup instructions | Must Have | Abdul Samad | Done |
 | PB-05 | Fetch news articles from the selected API | Must Have | Abdul Samad | Done |
-| PB-06 | Display Technology, Sports, Business, and World categories | Must Have | Abdul Samad | In Progress |
-| PB-07 | Display article headlines and available source, date, description, and image | Must Have | Abdul Samad | In Progress |
-| PB-08 | Link each headline to its original article | Must Have | Abdul Samad | In Progress |
-| PB-09 | Handle API errors and empty news results | Must Have | Abdul Samad | In Progress |
-| PB-10 | Add keyword-based news search | Should Have | To be agreed | To Do |
-| PB-11 | Add a refresh option | Should Have | To be agreed | To Do |
-| PB-12 | Test category selection, article links, and error handling | Must Have | All members | In Progress |
+| PB-06 | Display Technology, Sports, Business, and World categories | Must Have | Abdul Samad | Done |
+| PB-07 | Display article headlines and available source, date, description, and image | Must Have | Abdul Samad | Done |
+| PB-08 | Link each headline to its original article | Must Have | Abdul Samad | Done |
+| PB-09 | Handle API errors and empty news results | Must Have | Abdul Samad | Done |
+| PB-10 | Add keyword-based news search | Should Have | Abdul Samad | Done |
+| PB-11 | Add a refresh option | Should Have | Abdul Samad | Done |
+| PB-12 | Test category selection, article links, and error handling | Must Have | All members | Done |
 | PB-13 | Add optional article bookmarking | Could Have | To be agreed | To Do |
 | PB-14 | Update README with installation and run instructions | Must Have | All members | Done |
-| PB-15 | Review the final changes and prepare a release tag | Should Have | All members | To Do |
+| PB-15 | Review the final changes and prepare a release tag | Should Have | All members | In Progress |
 
 *Note: Suggested owners and statuses must be confirmed by the team. Change a status to Done only after the task has actually been completed.*
 
@@ -58,17 +58,18 @@ A task may be marked Done when:
 
 ## 6. Progress Update — 16 December 2026
 
-Implemented the first working version of the core application:
+Implemented the working core application:
 
 - Flask application factory with a development entry point.
 - NewsAPI.org integration for Technology, Sports, Business, and World.
 - Category navigation and responsive headline cards.
+- Keyword search with newest-first results and a header search box.
+- Refresh controls for category and search pages.
 - Article links, image fallback, error states, and empty states.
-- 14 automated tests covering the news client and web routes.
+- 23 automated tests covering the news client and web routes.
 
 Remaining work:
 
-- Keyword search and refresh controls.
 - Optional article bookmarking.
 - Manual browser verification with a live API key.
 - Final UI polish, documentation review, and release tag.
