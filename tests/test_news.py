@@ -1,0 +1,138 @@
+"""Tests for the NewsAPI client and article normalization."""
+
+from __future__ import annotations
+
+from datetime import timezone
+
+import pytest
+import requests
+
+from newshub import news
+
+
+class FakeResponse:
+    """Minimal stand-in for requests.Response."""
+
+    def __init__(self, payload, status_code: int = 200):
+        self._payload = payload
+        self.status_code = status_code
+
+    def json(self):
+        return self._payload
+
+
+class FakeSession:
+    """Minimal stand-in for requests.Session."""
+
+    def __init__(self, response=None, error: Exception | None = None):
+        self.response = response
+        self.error = error
+        self.calls: list[dict] = []
+
+    def get(self, url, **kwargs):
+        self.calls.append({"url": url, "kwargs": kwargs})
+        if self.error is not None:
+            raise self.error
+        return self.response
+
+
+@pytest.fixture()
+def sample_payload():
+    return {
+        "status": "ok",
+        "totalResults": 2,
+        "articles": [
+            {
+                "source": {"id": "example", "name": "Example News"},
+                "author": "A. Reporter",
+                "title": "A headline from the API",
+                "description": "A short description.",
+                "url": "https://example.com/story",
+                "urlToImage": "https://example.com/story.jpg",
+                "publishedAt": "2026-12-14T10:30:00Z",
+            },
+            {
+                "source": {"name": "Removed"},
+                "title": "[Removed]",
+                "url": "https://example.com/removed",
+            },
+        ],
+    }
+
+
+def test_fetch_top_headlines_normalizes_articles(sample_payload):
+    session = FakeSession(FakeResponse(sample_payload))
+
+    articles = news.fetch_top_headlines(
+        "technology",
+        api_key="test-key",
+        page_size=5,
+        session=session,
+    )
+
+    assert len(articles) == 1
+    article = articles[0]
+    assert article.title == "A headline from the API"
+    assert article.source == "Example News"
+    assert article.url == "https://example.com/story"
+    assert article.description == "A short description."
+    assert article.image_url == "https://example.com/story.jpg"
+    assert article.author == "A. Reporter"
+    assert article.published_at is not None
+    assert article.published_at.tzinfo == timezone.utc
+
+    call = session.calls[0]
+    assert call["url"] == news.NEWS_API_ENDPOINT
+    assert call["kwargs"]["params"]["category"] == "technology"
+    assert call["kwargs"]["params"]["apiKey"] == "test-key"
+    assert call["kwargs"]["params"]["pageSize"] == 5
+
+
+def test_fetch_top_headlines_maps_world_to_general():
+    session = FakeSession(FakeResponse({"status": "ok", "articles": []}))
+
+    news.fetch_top_headlines("world", api_key="test-key", session=session)
+
+    assert session.calls[0]["kwargs"]["params"]["category"] == "general"
+
+
+def test_fetch_top_headlines_requires_an_api_key(monkeypatch):
+    monkeypatch.delenv("NEWS_API_KEY", raising=False)
+
+    with pytest.raises(news.NewsConfigurationError):
+        news.fetch_top_headlines("technology", session=FakeSession())
+
+
+def test_fetch_top_headlines_rejects_unknown_category():
+    with pytest.raises(news.InvalidCategoryError):
+        news.fetch_top_headlines("weather", api_key="test-key")
+
+
+def test_fetch_top_headlines_reports_api_errors():
+    payload = {
+        "status": "error",
+        "code": "apiKeyInvalid",
+        "message": "Your API key is invalid.",
+    }
+
+    with pytest.raises(news.NewsServiceError, match="invalid"):
+        news.fetch_top_headlines(
+            "business",
+            api_key="bad-key",
+            session=FakeSession(FakeResponse(payload, status_code=401)),
+        )
+
+
+def test_fetch_top_headlines_reports_network_errors():
+    session = FakeSession(error=requests.ConnectionError("offline"))
+
+    with pytest.raises(news.NewsServiceError, match="Could not reach"):
+        news.fetch_top_headlines("sports", api_key="test-key", session=session)
+
+
+def test_fetch_top_headlines_handles_empty_results():
+    session = FakeSession(FakeResponse({"status": "ok", "articles": []}))
+
+    assert news.fetch_top_headlines(
+        "technology", api_key="test-key", session=session
+    ) == []
