@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Bookmarks — NewsHub{% endblock %}
+
+{% block content %}
+  <section class="page-heading page-heading-row">
+    <div>
+      <p class="eyebrow">Saved for later</p>
+      <h1>Bookmarks</h1>
+      <p class="lede">Articles you have bookmarked during this session for quick reading.</p>
+    </div>
+    <a class="button button-secondary" href="{{ url_for('main.index') }}">Browse headlines</a>
+  </section>
+
+  {% if articles %}
+    {% set placeholder_label = "Saved" %}
+    {% include "_article_grid.html" %}
+  {% else %}
+    <div class="notice notice-empty">
+      <h2>No bookmarked articles yet</h2>
+      <p>Click <strong>Bookmark</strong> on any headline card to save it here for later reading.</p>
+    </div>
+  {% endif %}
+{% endblock %}
