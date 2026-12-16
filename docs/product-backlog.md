@@ -1,8 +1,8 @@
 # NewsHub — Detailed Product Backlog
 
-**Course:** Software Construction and Development  
-**Project Version:** 0.1.0  
-**Document Status:** Active  
+**Course:** Software Construction and Development
+**Project Version:** 0.1.0
+**Document Status:** Active
 **Team Members:** Abdul Samad Orakzai, Muhammad Mansoor
 
 ## 1. Purpose
@@ -31,7 +31,7 @@ This document breaks the initial NewsHub requirements into manageable developmen
 | PB-10 | Add keyword-based news search | Should Have | Abdul Samad | Done |
 | PB-11 | Add a refresh option | Should Have | Abdul Samad | Done |
 | PB-12 | Test category selection, article links, and error handling | Must Have | All members | Done |
-| PB-13 | Add optional article bookmarking | Could Have | To be agreed | To Do |
+| PB-13 | Add optional article bookmarking | Could Have | Muhammad Mansoor | Done |
 | PB-14 | Update README with installation and run instructions | Must Have | All members | Done |
 | PB-15 | Review the final changes and prepare a release tag | Should Have | All members | In Progress |
 
@@ -56,21 +56,21 @@ A task may be marked Done when:
 5. Review and merge the change into the main branch.
 6. Update this backlog to reflect actual progress.
 
-## 6. Progress Update — 16 December 2026
+## 6. Progress Update — 17 December 2026
 
-Implemented the working core application:
+Implemented the working application features:
 
 - Flask application factory with a development entry point.
 - NewsAPI.org integration for Technology, Sports, Business, and World.
 - Category navigation and responsive headline cards.
 - Keyword search with newest-first results and a header search box.
 - Refresh controls for category and search pages.
+- Session-backed article bookmarking with a dedicated `/bookmarks` page and card save/remove toggles.
 - Article links, image fallback, error states, and empty states.
-- 23 automated tests covering the news client and web routes.
+- 27 automated tests covering the news client, bookmarking, and web routes.
 
 Remaining work:
 
-- Optional article bookmarking.
 - Manual browser verification with a live API key.
 - Final UI polish, documentation review, and release tag.
 

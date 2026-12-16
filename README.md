@@ -27,8 +27,8 @@ The first working version of the application is in place:
 - [x] One-click refresh for category and search results.
 - [x] Headline cards with source, publication date, description, image, and original article links.
 - [x] Friendly messages for missing API keys, API failures, and empty results.
-- [x] 23 unit and route tests with pytest.
-- [ ] Optional article bookmarking.
+- [x] Session-backed article bookmarking with a dedicated Bookmarks view.
+- [x] 27 unit and route tests with pytest.
 - [ ] Final UI polish and release tag.
 
 ## Technologies
@@ -186,7 +186,7 @@ The team uses Git and GitHub to collaborate on the project.
 
 **Current phase:** Feature-complete core, preparing for final review.
 
-NewsHub now supports category browsing, keyword search, refresh controls, article links, and friendly error handling, all covered by 23 automated tests. Optional bookmarking, final polish, and a release tag remain.
+NewsHub now supports category browsing, keyword search, refresh controls, article links, and friendly error handling, all covered by 27 automated tests. Final polish and a release tag remain.
 
 ## Course Information
 

@@ -2,9 +2,9 @@
 
 ## Initial Software Requirements Document
 
-**Course:** Software Construction and Development  
-**Instructor:** Engr. Muhammad Umer Haroon  
-**Project Version:** 0.1.0  
+**Course:** Software Construction and Development
+**Instructor:** Engr. Muhammad Umer Haroon
+**Project Version:** 0.1.0
 **Document Status:** Initial Draft
 
 ## 1. Group Members
@@ -57,7 +57,7 @@ NewsHub aims to provide a single, simple interface where users can browse headli
 - **Maintainability:** The code should be organized into understandable modules.
 - **Security:** API keys and other secrets must not be uploaded to the public repository.
 - **Compatibility:** The application should work in a supported desktop web browser.
-- **Portability:** The application should be runnable locally on computers with the required Python dependencies.
+- **Portability:** The application should run locally on computers with the required Python dependencies.
 
 ## 7. Initial Product Backlog
 
@@ -70,7 +70,7 @@ NewsHub aims to provide a single, simple interface where users can browse headli
 | PB-05 | Implement news categories and headline display. | High | Done |
 | PB-06 | Add original article links and error handling. | High | Done |
 | PB-07 | Implement keyword search and refresh. | Medium | Done |
-| PB-08 | Add optional bookmarking functionality. | Low | To Do |
+| PB-08 | Add optional bookmarking functionality. | Low | Done |
 
 *For the current task breakdown, suggested owners, and statuses, see [product-backlog.md](product-backlog.md).*
 
