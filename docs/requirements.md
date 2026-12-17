@@ -4,8 +4,8 @@
 
 **Course:** Software Construction and Development
 **Instructor:** Engr. Muhammad Umer Haroon
-**Project Version:** 0.1.0
-**Document Status:** Initial Draft
+**Project Version:** 0.2.0
+**Document Status:** Updated Draft
 
 ## 1. Group Members
 
@@ -48,6 +48,9 @@ NewsHub aims to provide a single, simple interface where users can browse headli
 | FR-08 | Users should be able to search news by keyword. | Medium |
 | FR-09 | Users should be able to refresh the news list. | Medium |
 | FR-10 | Users may be able to bookmark articles for later access. | Low |
+| FR-11 | Users should be able to move between pages of category and search results. | Medium |
+| FR-12 | Users should be able to export or clear their bookmarked reading list. | Low |
+| FR-13 | Users may switch between light and dark themes, and the choice should be remembered. | Low |
 
 ## 6. Non-Functional Requirements
 
@@ -71,6 +74,9 @@ NewsHub aims to provide a single, simple interface where users can browse headli
 | PB-06 | Add original article links and error handling. | High | Done |
 | PB-07 | Implement keyword search and refresh. | Medium | Done |
 | PB-08 | Add optional bookmarking functionality. | Low | Done |
+| PB-09 | Add pagination for category and search results. | Medium | Done |
+| PB-10 | Add bookmark export and clear-all controls. | Low | Done |
+| PB-11 | Add theme toggle and suggested search topics. | Low | Done |
 
 *For the current task breakdown, suggested owners, and statuses, see [product-backlog.md](product-backlog.md).*
 
@@ -86,9 +92,10 @@ NewsHub aims to provide a single, simple interface where users can browse headli
 
 - The project must be completed within the semester timeline.
 - The team will initially focus on essential features.
-- The application may be limited by API rate limits and free-tier restrictions.
+- The application may be limited by API rate limits and free-tier restrictions, including the number of pages a key can retrieve.
 - The initial application will run locally.
 - Python and Flask are the planned technologies.
+- Bookmarks, exported reading lists, and theme preferences are stored only in the user's local browser session or storage.
 
 ## 10. Known Limitations
 
@@ -108,6 +115,9 @@ The first working version should meet these conditions:
 4. Users can open original articles through their links.
 5. Errors and empty results are handled with understandable messages.
 6. The repository contains setup instructions and project documentation.
+7. Category and search results can be paged with Previous/Next controls.
+8. Saved bookmarks can be exported as Markdown or cleared.
+9. The light/dark theme choice persists across visits.
 
 ## 12. Team Collaboration
 

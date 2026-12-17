@@ -1,7 +1,7 @@
 # NewsHub — Detailed Product Backlog
 
 **Course:** Software Construction and Development
-**Project Version:** 0.1.0
+**Project Version:** 0.2.0
 **Document Status:** Active
 **Team Members:** Abdul Samad Orakzai, Muhammad Mansoor
 
@@ -34,6 +34,9 @@ This document breaks the initial NewsHub requirements into manageable developmen
 | PB-13 | Add optional article bookmarking | Could Have | Muhammad Mansoor | Done |
 | PB-14 | Update README with installation and run instructions | Must Have | All members | Done |
 | PB-15 | Review the final changes and prepare a release tag | Should Have | All members | In Progress |
+| PB-16 | Add previous/next pagination for category and search results | Should Have | Abdul Samad | Done |
+| PB-17 | Add bookmark reading-list export and clear-all controls | Could Have | Abdul Samad | Done |
+| PB-18 | Add light/dark theme toggle and suggested search topics | Could Have | Abdul Samad | Done |
 
 *Note: Suggested owners and statuses must be confirmed by the team. Change a status to Done only after the task has actually been completed.*
 
@@ -69,9 +72,17 @@ Implemented the working application features:
 - Article links, image fallback, error states, and empty states.
 - 27 automated tests covering the news client, bookmarking, and web routes.
 
+Added the second feature increment:
+
+- Previous/next pagination for category and search pages, with validated page numbers and query preservation.
+- Bookmark reading-list export as a downloadable Markdown file and a clear-all action with confirmation.
+- Light/dark theme toggle remembered in browser storage and applied before paint.
+- Suggested search topics on the empty search page.
+- 49 automated tests covering the news client, pagination, bookmarks, export, routes, and theme assets.
+
 Remaining work:
 
-- Manual browser verification with a live API key.
+- Manual browser verification with a live API key, including pagination and both themes.
 - Final UI polish, documentation review, and release tag.
 
 ## 7. Review Notes

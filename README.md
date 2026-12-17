@@ -28,14 +28,18 @@ The first working version of the application is in place:
 - [x] Headline cards with source, publication date, description, image, and original article links.
 - [x] Friendly messages for missing API keys, API failures, and empty results.
 - [x] Session-backed article bookmarking with a dedicated Bookmarks view.
-- [x] 27 unit and route tests with pytest.
+- [x] Previous/next pagination for category and search results.
+- [x] Suggested search topics on the empty search page.
+- [x] Bookmark reading-list export (Markdown) and clear-all controls.
+- [x] Light/dark theme toggle with a remembered preference.
+- [x] 49 unit and route tests with pytest.
 - [ ] Final UI polish and release tag.
 
 ## Technologies
 
 - **Python** — application logic
 - **Flask** — web application framework
-- **HTML and CSS** — user interface
+- **HTML, CSS, and JavaScript** — responsive user interface and theme toggle
 - **Requests** — HTTP requests to the news API
 - **pytest** — automated tests
 - **Git and GitHub** — version control and team collaboration
@@ -46,20 +50,27 @@ The first working version of the application is in place:
 SCD-Semester-Project/
 ├── newshub/
 │   ├── __init__.py          # application factory
+│   ├── bookmarks.py         # session bookmark helpers and Markdown export
 │   ├── config.py            # environment-based configuration
-│   ├── news.py              # NewsAPI client and article normalization
-│   ├── routes.py            # category and search routes
-│   ├── static/css/style.css
+│   ├── news.py              # NewsAPI client, pagination, and article normalization
+│   ├── routes.py            # category, search, and bookmark routes
+│   ├── static/
+│   │   ├── css/style.css
+│   │   └── js/app.js        # theme toggle and confirmation prompts
 │   └── templates/
 │       ├── _article_grid.html
 │       ├── _error_notice.html
+│       ├── _pagination.html
 │       ├── base.html
+│       ├── bookmarks.html
 │       ├── error.html
 │       ├── news.html
 │       └── search.html
 ├── tests/
 │   ├── conftest.py
+│   ├── test_bookmarks.py
 │   ├── test_news.py
+│   ├── test_pagination.py
 │   └── test_routes.py
 ├── docs/
 │   ├── requirements.md
@@ -136,16 +147,34 @@ pytest
 | Variable | Default | Purpose |
 |---|---|---|
 | `NEWS_API_KEY` | *(none)* | NewsAPI.org key; required for live headlines. |
-| `NEWS_PAGE_SIZE` | `12` | Number of headlines requested per category (1–100). |
+| `NEWS_PAGE_SIZE` | `12` | Number of headlines requested per page (1–100). |
 | `NEWS_REQUEST_TIMEOUT` | `10` | Timeout in seconds for each news API request. |
 
 ## How It Works
 
-1. `newshub/news.py` validates the category, requests the matching NewsAPI.org category, and normalizes each article into an `Article` object.
+1. `newshub/news.py` validates the category or search query, requests the matching NewsAPI.org endpoint, and normalizes each article into an `Article` object. Results come back as an `ArticlePage` list with page metadata.
 2. Keyword searches use the NewsAPI.org everything endpoint, sorted newest first.
-3. `newshub/routes.py` serves `/` (which redirects to Technology), `/news/<category>`, and `/search?q=<keyword>`.
+3. `newshub/routes.py` serves the category, search, and bookmark pages.
 4. The templates render a responsive card grid. Articles without images receive a category placeholder, and unusable articles are skipped.
 5. API and configuration errors are caught at the route boundary and displayed as friendly notices.
+
+### Pages and endpoints
+
+| URL | Purpose |
+|---|---|
+| `/` | Redirects to the default Technology category. |
+| `/news/<category>` | Category headlines; add `?page=2` for later pages. |
+| `/search?q=<keyword>` | Keyword search; pagination keeps the query. |
+| `/bookmarks` | Saved articles for the current session. |
+| `/bookmarks/export` | Downloads the saved reading list as Markdown. |
+| `/bookmarks/clear` | POST-only action that removes all saved bookmarks. |
+
+### Reader tools
+
+- **Pagination:** category and search results show Previous/Next controls when NewsAPI reports more pages. Page numbers are validated and capped so bad query strings cannot break a page.
+- **Bookmark reading list:** saved articles can be exported as `newshub-reading-list.md` or cleared in one click from the Bookmarks page.
+- **Theme toggle:** the header button switches between light and dark themes. The choice is stored in `localStorage` and applied before the page paints to avoid a flash.
+- **Suggested topics:** the empty search page offers one-click topic suggestions to get started.
 
 ### Categories and API mapping
 
@@ -161,7 +190,7 @@ Search is available at `/search?q=<keyword>` or through the search box in the he
 ### News API notes
 
 - NewsHub uses the [NewsAPI.org](https://newsapi.org) top-headlines endpoint for categories and the everything endpoint for keyword search.
-- The free developer plan is intended for development and has request limits.
+- The free developer plan is intended for development and has request limits. Total result counts and available pages depend on the plan.
 - If the key is missing, the application explains how to configure it instead of failing with a traceback.
 
 ## Team Members
@@ -184,9 +213,9 @@ The team uses Git and GitHub to collaborate on the project.
 
 ## Project Status
 
-**Current phase:** Feature-complete core, preparing for final review.
+**Current phase:** Core features plus reader tools complete; preparing for final review.
 
-NewsHub now supports category browsing, keyword search, refresh controls, article links, and friendly error handling, all covered by 27 automated tests. Final polish and a release tag remain.
+NewsHub now supports category browsing, keyword search, refresh controls, pagination, bookmark export/clear tools, a saved light/dark theme preference, suggested search topics, and friendly error handling, all covered by 49 automated tests. Final manual verification and a release tag remain.
 
 ## Course Information
 
