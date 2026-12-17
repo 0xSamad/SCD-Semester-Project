@@ -8,10 +8,11 @@ us swap in another provider later without changing the interface.
 
 from __future__ import annotations
 
+import math
 import os
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, Iterable
 
 import requests
 
@@ -19,7 +20,8 @@ NEWS_TOP_HEADLINES_ENDPOINT = "https://newsapi.org/v2/top-headlines"
 NEWS_EVERYTHING_ENDPOINT = "https://newsapi.org/v2/everything"
 DEFAULT_PAGE_SIZE = 12
 DEFAULT_TIMEOUT = 10.0
-USER_AGENT = "NewsHub/0.1 (Software Construction and Development project)"
+MAX_PAGE = 100
+USER_AGENT = "NewsHub/0.2 (Software Construction and Development project)"
 
 # Public category names are part of our URL structure. Each one maps to the
 # category accepted by NewsAPI.org.
@@ -64,6 +66,43 @@ class Article:
     author: str | None = None
 
 
+class ArticlePage(list[Article]):
+    """One page of articles together with pagination metadata.
+
+    This behaves like a regular list so existing callers can keep iterating
+    over the returned articles, while the web layer can inspect ``page``,
+    ``total_pages``, and the navigation flags.
+    """
+
+    def __init__(
+        self,
+        articles: Iterable[Article] = (),
+        *,
+        page: int = 1,
+        page_size: int = DEFAULT_PAGE_SIZE,
+        total_results: int = 0,
+    ) -> None:
+        super().__init__(articles)
+        self.page = _clamp_page(page)
+        self.page_size = _clamp_page_size(page_size)
+        self.total_results = _parse_total_results(total_results)
+
+    @property
+    def total_pages(self) -> int:
+        """Return the number of result pages reported by the API."""
+        if self.total_results <= 0:
+            return 1
+        return max(1, math.ceil(self.total_results / self.page_size))
+
+    @property
+    def has_previous(self) -> bool:
+        return self.page > 1
+
+    @property
+    def has_next(self) -> bool:
+        return bool(self) and self.page < self.total_pages
+
+
 def categories() -> dict[str, str]:
     """Return a mapping of category slugs to display names."""
     return {slug: meta["label"] for slug, meta in CATEGORIES.items()}
@@ -82,30 +121,41 @@ def fetch_top_headlines(
     *,
     api_key: str | None = None,
     page_size: int = DEFAULT_PAGE_SIZE,
+    page: int = 1,
     timeout: float = DEFAULT_TIMEOUT,
     session: requests.Session | None = None,
-) -> list[Article]:
-    """Fetch the latest headlines for one category.
+) -> ArticlePage:
+    """Fetch one page of the latest headlines for a category.
 
     The HTTP client and API key are injectable so tests can run without a live
-    API key or network connection.
+    API key or network connection. The returned ``ArticlePage`` is a list of
+    articles with pagination details attached.
     """
     try:
         api_category = CATEGORIES[category]["api_category"]
     except KeyError as exc:
         raise InvalidCategoryError(f"Unknown news category: {category}") from exc
 
+    size = _clamp_page_size(page_size)
+    current_page = _clamp_page(page)
     params = {
         "category": api_category,
         "language": "en",
-        "pageSize": _clamp_page_size(page_size),
+        "pageSize": size,
+        "page": current_page,
     }
-    return _fetch_articles(
+    articles, total_results = _fetch_articles(
         NEWS_TOP_HEADLINES_ENDPOINT,
         params,
         api_key=api_key,
         timeout=timeout,
         session=session,
+    )
+    return ArticlePage(
+        articles,
+        page=current_page,
+        page_size=size,
+        total_results=total_results,
     )
 
 
@@ -114,31 +164,41 @@ def fetch_search_results(
     *,
     api_key: str | None = None,
     page_size: int = DEFAULT_PAGE_SIZE,
+    page: int = 1,
     timeout: float = DEFAULT_TIMEOUT,
     session: requests.Session | None = None,
-) -> list[Article]:
+) -> ArticlePage:
     """Search recent articles for a keyword.
 
     NewsAPI.org recommends its everything endpoint for keyword searches. The
     results are sorted newest first so the search page matches the category
-    pages.
+    pages, and can be paged with the ``page`` argument.
     """
     cleaned_query = query.strip()
     if not cleaned_query:
         raise InvalidQueryError("Enter a keyword to search for news.")
 
+    size = _clamp_page_size(page_size)
+    current_page = _clamp_page(page)
     params = {
         "q": cleaned_query,
         "language": "en",
         "sortBy": "publishedAt",
-        "pageSize": _clamp_page_size(page_size),
+        "pageSize": size,
+        "page": current_page,
     }
-    return _fetch_articles(
+    articles, total_results = _fetch_articles(
         NEWS_EVERYTHING_ENDPOINT,
         params,
         api_key=api_key,
         timeout=timeout,
         session=session,
+    )
+    return ArticlePage(
+        articles,
+        page=current_page,
+        page_size=size,
+        total_results=total_results,
     )
 
 
@@ -149,8 +209,8 @@ def _fetch_articles(
     api_key: str | None,
     timeout: float,
     session: requests.Session | None,
-) -> list[Article]:
-    """Request one endpoint and return its normalized articles."""
+) -> tuple[list[Article], int]:
+    """Request one endpoint and return its normalized articles and total count."""
     key = (
         api_key if api_key is not None else os.environ.get("NEWS_API_KEY", "")
     ).strip()
@@ -195,7 +255,16 @@ def _fetch_articles(
         article = _normalize_article(item)
         if article is not None:
             normalized.append(article)
-    return normalized
+    return normalized, _parse_total_results(payload.get("totalResults"))
+
+
+def _clamp_page(page: int) -> int:
+    """Keep a requested page number inside a sensible range."""
+    try:
+        value = int(page)
+    except (TypeError, ValueError):
+        return 1
+    return max(1, min(value, MAX_PAGE))
 
 
 def _clamp_page_size(page_size: int) -> int:
@@ -205,6 +274,16 @@ def _clamp_page_size(page_size: int) -> int:
     except (TypeError, ValueError):
         return DEFAULT_PAGE_SIZE
     return max(1, min(value, 100))
+
+
+def _parse_total_results(value: Any) -> int:
+    """Return a non-negative integer total, or zero when unavailable."""
+    if isinstance(value, bool):
+        return 0
+    try:
+        return max(0, int(value))
+    except (TypeError, ValueError):
+        return 0
 
 
 def _normalize_article(item: Any) -> Article | None:

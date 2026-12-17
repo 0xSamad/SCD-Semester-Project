@@ -1,0 +1,23 @@
+{% if pagination.has_previous or pagination.has_next %}
+  <nav class="pagination" aria-label="News pages">
+    {% if pagination.has_previous %}
+      <a class="button button-secondary pagination-prev" href="{{ pagination.previous_url }}" rel="prev">
+        <span aria-hidden="true">←</span> Previous
+      </a>
+    {% else %}
+      <span class="pagination-spacer" aria-hidden="true"></span>
+    {% endif %}
+
+    <p class="pagination-status">
+      Page {{ pagination.current_page }}{% if pagination.total_pages > 1 %} of {{ pagination.total_pages }}{% endif %}
+    </p>
+
+    {% if pagination.has_next %}
+      <a class="button button-secondary pagination-next" href="{{ pagination.next_url }}" rel="next">
+        Next <span aria-hidden="true">→</span>
+      </a>
+    {% else %}
+      <span class="pagination-spacer" aria-hidden="true"></span>
+    {% endif %}
+  </nav>
+{% endif %}

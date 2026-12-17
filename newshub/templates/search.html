@@ -15,7 +15,7 @@
       {% endif %}
     </div>
     {% if query %}
-      <a class="button button-secondary" href="{{ url_for('main.search', q=query) }}">Refresh</a>
+      <a class="button button-secondary" href="{{ pagination.refresh_url }}">Refresh</a>
     {% endif %}
   </section>
 
@@ -24,6 +24,15 @@
   {% elif query and articles %}
     {% set placeholder_label = "News" %}
     {% include "_article_grid.html" %}
+    {% include "_pagination.html" %}
+  {% elif query and pagination.current_page > 1 %}
+    <div class="notice notice-empty">
+      <h2>No more results</h2>
+      <p>There are no more stories matching “{{ query }}” on this page.</p>
+      <p class="notice-action">
+        <a class="button" href="{{ pagination.first_page_url }}">Back to first page</a>
+      </p>
+    </div>
   {% elif query %}
     <div class="notice notice-empty">
       <h2>No matching headlines</h2>
@@ -33,6 +42,13 @@
     <div class="notice notice-empty">
       <h2>Start with a keyword</h2>
       <p>Search for a topic such as “artificial intelligence”, “climate”, or “stock market”.</p>
+      <ul class="topic-chips" aria-label="Suggested topics">
+        {% for topic in suggested_topics %}
+          <li>
+            <a class="topic-chip" href="{{ url_for('main.search', q=topic) }}">{{ topic }}</a>
+          </li>
+        {% endfor %}
+      </ul>
     </div>
   {% endif %}
 {% endblock %}

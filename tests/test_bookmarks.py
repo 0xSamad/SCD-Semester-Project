@@ -4,7 +4,20 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
+from newshub.bookmarks import bookmarks_to_markdown
 from newshub.news import Article
+
+
+def _saved_article_payload(url: str = "https://example.com/saved-tech") -> dict[str, str]:
+    return {
+        "title": "Saved Tech Headline",
+        "source": "Tech Daily",
+        "url": url,
+        "description": "An article worth reading later.",
+        "published_at": "2026-12-16T10:30:00+00:00",
+        "image_url": "https://example.com/image.jpg",
+        "next": "/news/technology",
+    }
 
 
 def test_bookmarks_page_shows_empty_state_initially(client):
@@ -86,3 +99,76 @@ def test_category_page_marks_bookmarked_articles_as_saved(client, monkeypatch):
     body = response.get_data(as_text=True)
     assert response.status_code == 200
     assert "Saved" in body
+
+
+def test_bookmarks_page_shows_export_and_clear_controls(client):
+    client.post("/bookmarks/toggle", data=_saved_article_payload())
+
+    response = client.get("/bookmarks")
+    body = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "1 saved article in this session." in body
+    assert "Export reading list" in body
+    assert "Clear all" in body
+    assert "data-confirm" in body
+
+
+def test_export_bookmarks_returns_markdown_reading_list(client):
+    client.post("/bookmarks/toggle", data=_saved_article_payload())
+
+    response = client.get("/bookmarks/export")
+    body = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert response.mimetype == "text/markdown"
+    assert (
+        response.headers["Content-Disposition"]
+        == 'attachment; filename="newshub-reading-list.md"'
+    )
+    assert "# NewsHub Reading List" in body
+    assert "## [Saved Tech Headline](https://example.com/saved-tech)" in body
+    assert "- **Source:** Tech Daily" in body
+    assert "- **Published:** 16 Dec 2026 · 10:30 UTC" in body
+    assert "An article worth reading later." in body
+
+
+def test_export_empty_bookmarks_still_returns_markdown(client):
+    response = client.get("/bookmarks/export")
+    body = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert response.mimetype == "text/markdown"
+    assert "# NewsHub Reading List" in body
+    assert "No bookmarked articles saved yet." in body
+
+
+def test_bookmarks_to_markdown_escapes_link_text_and_normalizes_whitespace():
+    article = Article(
+        title="Markdown [guide]\nfor readers",
+        source="  Example   Source ",
+        url="https://example.com/markdown",
+        description="Line one\nline two",
+    )
+
+    markdown = bookmarks_to_markdown([article])
+
+    assert r"## [Markdown \[guide\] for readers](https://example.com/markdown)" in markdown
+    assert "- **Source:** Example Source" in markdown
+    assert "Line one line two" in markdown
+
+
+def test_clear_all_bookmarks_empties_the_reading_list(client):
+    client.post("/bookmarks/toggle", data=_saved_article_payload("https://example.com/one"))
+    client.post("/bookmarks/toggle", data=_saved_article_payload("https://example.com/two"))
+
+    response = client.post("/bookmarks/clear")
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/bookmarks")
+
+    page = client.get("/bookmarks")
+    body = page.get_data(as_text=True)
+    assert "No bookmarked articles yet" in body
+    assert "Bookmarks (2)" not in body
+    assert "Export reading list" not in body

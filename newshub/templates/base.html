@@ -4,8 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="NewsHub brings Technology, Sports, Business, and World headlines together in one place.">
+  <meta name="color-scheme" content="light dark">
   <title>{% block title %}NewsHub — News Aggregator{% endblock %}</title>
+  <script>
+    (function () {
+      var theme = "light";
+      try {
+        var saved = localStorage.getItem("newshub-theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        theme = saved === "dark" || saved === "light" ? saved : (prefersDark ? "dark" : "light");
+      } catch (error) {
+        theme = "light";
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -29,12 +44,18 @@
             Bookmarks{% if bookmark_count %} ({{ bookmark_count }}){% endif %}
           </a>
         </nav>
-        <form class="search-form" action="{{ url_for('main.search') }}" method="get" role="search">
-          <label class="visually-hidden" for="site-search">Search news</label>
-          <input id="site-search" type="search" name="q" value="{{ request.args.get('q', '')[:100] }}"
-                 placeholder="Search news" maxlength="100" autocomplete="off">
-          <button class="search-button" type="submit">Search</button>
-        </form>
+        <div class="header-actions">
+          <form class="search-form" action="{{ url_for('main.search') }}" method="get" role="search">
+            <label class="visually-hidden" for="site-search">Search news</label>
+            <input id="site-search" type="search" name="q" value="{{ request.args.get('q', '')[:100] }}"
+                   placeholder="Search news" maxlength="100" autocomplete="off">
+            <button class="search-button" type="submit">Search</button>
+          </form>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" title="Switch color theme">
+            <span class="theme-icon" aria-hidden="true" data-theme-icon>☾</span>
+            <span class="theme-label" data-theme-label>Dark</span>
+          </button>
+        </div>
       </div>
     </div>
   </header>

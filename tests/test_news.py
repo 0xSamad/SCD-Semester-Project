@@ -185,3 +185,86 @@ def test_fetch_search_results_reports_api_errors():
             api_key="test-key",
             session=FakeSession(FakeResponse(payload, status_code=429)),
         )
+
+
+def test_fetch_top_headlines_returns_page_metadata(sample_payload):
+    sample_payload["totalResults"] = 25
+    session = FakeSession(FakeResponse(sample_payload))
+
+    page = news.fetch_top_headlines(
+        "technology",
+        api_key="test-key",
+        page_size=5,
+        page=2,
+        session=session,
+    )
+
+    assert isinstance(page, list)
+    assert len(page) == 1
+    assert page.page == 2
+    assert page.page_size == 5
+    assert page.total_results == 25
+    assert page.total_pages == 5
+    assert page.has_previous is True
+    assert page.has_next is True
+    assert session.calls[0]["kwargs"]["params"]["page"] == 2
+    assert session.calls[0]["kwargs"]["params"]["pageSize"] == 5
+
+
+def test_fetch_top_headlines_last_page_has_no_next_page(sample_payload):
+    sample_payload["totalResults"] = 6
+    session = FakeSession(FakeResponse(sample_payload))
+
+    page = news.fetch_top_headlines(
+        "sports",
+        api_key="test-key",
+        page_size=5,
+        page=2,
+        session=session,
+    )
+
+    assert page.total_pages == 2
+    assert page.has_previous is True
+    assert page.has_next is False
+
+
+def test_fetch_search_results_sends_page_and_clamps_page_numbers(sample_payload):
+    sample_payload["totalResults"] = 12
+    session = FakeSession(FakeResponse(sample_payload))
+
+    page = news.fetch_search_results(
+        "flask",
+        api_key="test-key",
+        page_size=5,
+        page=2,
+        session=session,
+    )
+
+    assert page.page == 2
+    assert page.total_pages == 3
+    assert page.has_previous is True
+    assert page.has_next is True
+    assert session.calls[0]["kwargs"]["params"]["page"] == 2
+
+    clamped = news.fetch_search_results(
+        "flask",
+        api_key="test-key",
+        page=999,
+        session=FakeSession(FakeResponse({"status": "ok", "articles": []})),
+    )
+    assert clamped.page == news.MAX_PAGE
+
+
+def test_fetch_results_handles_missing_total_results(sample_payload):
+    payload = {"status": "ok", "articles": sample_payload["articles"]}
+    page = news.fetch_top_headlines(
+        "business",
+        api_key="test-key",
+        page=3,
+        session=FakeSession(FakeResponse(payload)),
+    )
+
+    assert page.total_results == 0
+    assert page.total_pages == 1
+    assert page.has_previous is True
+    assert page.has_next is False

@@ -30,6 +30,51 @@ def bookmarked_urls(session_store: MutableMapping[str, object]) -> set[str]:
     return {article.url for article in get_bookmarks(session_store)}
 
 
+def clear_bookmarks(session_store: MutableMapping[str, object]) -> None:
+    """Remove every bookmarked article from the session."""
+    session_store.pop(SESSION_KEY, None)
+
+
+def bookmarks_to_markdown(articles: list[Article]) -> str:
+    """Build a portable Markdown reading list from bookmarked articles."""
+    lines = ["# NewsHub Reading List", ""]
+    count = len(articles)
+    if count == 0:
+        lines.append("_No bookmarked articles saved yet._")
+        return "\n".join(lines) + "\n"
+
+    lines.append(f"_{count} saved article{'s' if count != 1 else ''}._")
+    lines.append("")
+
+    for article in articles:
+        title = _single_line(article.title)
+        source = _single_line(article.source)
+        lines.append(f"## [{_escape_link_text(title)}]({article.url})")
+        lines.append("")
+        lines.append(f"- **Source:** {source}")
+        if article.published_at is not None:
+            published = article.published_at.strftime("%d %b %Y · %H:%M UTC")
+            lines.append(f"- **Published:** {published}")
+        lines.append("")
+
+        description = _single_line(article.description)
+        if description:
+            lines.append(description)
+            lines.append("")
+
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def _single_line(text: str) -> str:
+    """Collapse whitespace so a value fits neatly in a Markdown list."""
+    return " ".join(text.split())
+
+
+def _escape_link_text(text: str) -> str:
+    """Escape characters that would break a Markdown link label."""
+    return text.replace("\\", "\\\\").replace("[", "\\[").replace("]", "\\]")
+
+
 def toggle_bookmark(
     session_store: MutableMapping[str, object],
     article: Article,

@@ -9,7 +9,7 @@
       <h1>{{ category_label }}</h1>
       <p class="lede">The latest {{ category_label|lower }} stories, gathered from publishers around the world.</p>
     </div>
-    <a class="button button-secondary" href="{{ url_for('main.category', category=active_category) }}">Refresh</a>
+    <a class="button button-secondary" href="{{ pagination.refresh_url }}">Refresh</a>
   </section>
 
   {% if error_message %}
@@ -17,6 +17,15 @@
   {% elif articles %}
     {% set placeholder_label = category_label %}
     {% include "_article_grid.html" %}
+    {% include "_pagination.html" %}
+  {% elif pagination.current_page > 1 %}
+    <div class="notice notice-empty">
+      <h2>No more headlines</h2>
+      <p>There are no more {{ category_label|lower }} stories on this page.</p>
+      <p class="notice-action">
+        <a class="button" href="{{ pagination.first_page_url }}">Back to latest headlines</a>
+      </p>
+    </div>
   {% else %}
     <div class="notice notice-empty">
       <h2>No headlines right now</h2>

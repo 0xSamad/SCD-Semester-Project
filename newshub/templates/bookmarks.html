@@ -13,6 +13,17 @@
   </section>
 
   {% if articles %}
+    <div class="bookmark-toolbar">
+      <p class="bookmark-toolbar-text">
+        {{ articles|length }} saved article{{ '' if articles|length == 1 else 's' }} in this session.
+      </p>
+      <div class="bookmark-toolbar-actions">
+        <a class="button button-secondary" href="{{ url_for('main.export_bookmarks') }}">Export reading list</a>
+        <form action="{{ url_for('main.clear_all_bookmarks') }}" method="post" data-confirm="Remove all bookmarked articles?">
+          <button class="button button-danger" type="submit">Clear all</button>
+        </form>
+      </div>
+    </div>
     {% set placeholder_label = "Saved" %}
     {% include "_article_grid.html" %}
   {% else %}

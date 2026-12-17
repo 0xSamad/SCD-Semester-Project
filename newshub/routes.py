@@ -4,11 +4,26 @@ from __future__ import annotations
 
 from urllib.parse import urlsplit
 
-from flask import Blueprint, current_app, redirect, render_template, request, session, url_for
+from flask import (
+    Blueprint,
+    Response,
+    current_app,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 
-from .bookmarks import get_bookmarks, toggle_bookmark
+from .bookmarks import (
+    bookmarks_to_markdown,
+    clear_bookmarks,
+    get_bookmarks,
+    toggle_bookmark,
+)
 from .news import (
     CATEGORIES,
+    MAX_PAGE,
     Article,
     NewsError,
     _clean_text,
@@ -21,6 +36,53 @@ from .news import (
 bp = Blueprint("main", __name__)
 
 MAX_QUERY_LENGTH = 100
+SUGGESTED_TOPICS = (
+    "Artificial intelligence",
+    "Climate",
+    "Stock market",
+    "Champions League",
+    "Space exploration",
+)
+
+
+def _parse_page(raw_page: str | None) -> int:
+    """Read a page query parameter, falling back to the first page."""
+    try:
+        page = int(raw_page or "1")
+    except (TypeError, ValueError):
+        return 1
+    return max(1, min(page, MAX_PAGE))
+
+
+def _pagination(
+    result: list[Article],
+    requested_page: int,
+    endpoint: str,
+    **route_values: str,
+) -> dict[str, object]:
+    """Build template data for previous/next links."""
+
+    def page_url(page_number: int) -> str:
+        values: dict[str, object] = dict(route_values)
+        if page_number > 1:
+            values["page"] = page_number
+        return url_for(endpoint, **values)
+
+    current_page = int(getattr(result, "page", requested_page))
+    total_pages = max(current_page, int(getattr(result, "total_pages", 1)))
+    has_previous = bool(getattr(result, "has_previous", current_page > 1))
+    has_next = bool(getattr(result, "has_next", False))
+
+    return {
+        "current_page": current_page,
+        "total_pages": total_pages,
+        "has_previous": has_previous,
+        "has_next": has_next,
+        "previous_url": page_url(current_page - 1) if has_previous else None,
+        "next_url": page_url(current_page + 1) if has_next else None,
+        "first_page_url": page_url(1),
+        "refresh_url": page_url(current_page),
+    }
 
 
 def _safe_redirect_target(next_url: str | None) -> str:
@@ -62,7 +124,8 @@ def category(category: str):
             404,
         )
 
-    articles = []
+    page = _parse_page(request.args.get("page"))
+    articles: list[Article] = []
     error_message = None
 
     try:
@@ -70,6 +133,7 @@ def category(category: str):
             category,
             api_key=current_app.config.get("NEWS_API_KEY", ""),
             page_size=current_app.config.get("NEWS_PAGE_SIZE", 12),
+            page=page,
             timeout=current_app.config.get("NEWS_REQUEST_TIMEOUT", 10),
         )
     except NewsError as exc:
@@ -80,6 +144,7 @@ def category(category: str):
         active_category=category,
         category_label=CATEGORIES[category]["label"],
         articles=articles,
+        pagination=_pagination(articles, page, "main.category", category=category),
         error_message=error_message,
     )
 
@@ -88,7 +153,8 @@ def category(category: str):
 def search():
     """Search recent articles by keyword."""
     query = request.args.get("q", "").strip()[:MAX_QUERY_LENGTH]
-    articles = []
+    page = _parse_page(request.args.get("page"))
+    articles: list[Article] = []
     error_message = None
 
     if query:
@@ -97,6 +163,7 @@ def search():
                 query,
                 api_key=current_app.config.get("NEWS_API_KEY", ""),
                 page_size=current_app.config.get("NEWS_PAGE_SIZE", 12),
+                page=page,
                 timeout=current_app.config.get("NEWS_REQUEST_TIMEOUT", 10),
             )
         except NewsError as exc:
@@ -106,6 +173,8 @@ def search():
         "search.html",
         query=query,
         articles=articles,
+        pagination=_pagination(articles, page, "main.search", q=query),
+        suggested_topics=SUGGESTED_TOPICS,
         error_message=error_message,
     )
 
@@ -119,6 +188,26 @@ def bookmarks():
         active_page="bookmarks",
         articles=saved_articles,
     )
+
+
+@bp.get("/bookmarks/export")
+def export_bookmarks():
+    """Download the saved reading list as a Markdown file."""
+    saved_articles = get_bookmarks(session)
+    return Response(
+        bookmarks_to_markdown(saved_articles),
+        mimetype="text/markdown",
+        headers={
+            "Content-Disposition": 'attachment; filename="newshub-reading-list.md"'
+        },
+    )
+
+
+@bp.post("/bookmarks/clear")
+def clear_all_bookmarks():
+    """Remove every bookmarked article from the current session."""
+    clear_bookmarks(session)
+    return redirect(url_for("main.bookmarks"))
 
 
 @bp.post("/bookmarks/toggle")
