@@ -4,8 +4,6 @@
 
 **Course:** Software Construction and Development
 **Instructor:** Engr. Muhammad Umer Haroon
-**Project Version:** 0.2.0
-**Document Status:** Updated Draft
 
 ## 1. Group Members
 
@@ -51,6 +49,7 @@ NewsHub aims to provide a single, simple interface where users can browse headli
 | FR-11 | Users should be able to move between pages of category and search results. | Medium |
 | FR-12 | Users should be able to export or clear their bookmarked reading list. | Low |
 | FR-13 | Users may switch between light and dark themes, and the choice should be remembered. | Low |
+| FR-14 | Users may search saved bookmarks by keyword, filter by source, and combine or reset those filters. | Low |
 
 ## 6. Non-Functional Requirements
 
@@ -95,7 +94,7 @@ NewsHub aims to provide a single, simple interface where users can browse headli
 - The application may be limited by API rate limits and free-tier restrictions, including the number of pages a key can retrieve.
 - The initial application will run locally.
 - Python and Flask are the planned technologies.
-- Bookmarks, exported reading lists, and theme preferences are stored only in the user's local browser session or storage.
+- Bookmarks are saved in the browser session. Theme preferences are stored in the browser, and exported reading lists are downloaded as Markdown files.
 
 ## 10. Known Limitations
 
@@ -118,6 +117,7 @@ The first working version should meet these conditions:
 7. Category and search results can be paged with Previous/Next controls.
 8. Saved bookmarks can be exported as Markdown or cleared.
 9. The light/dark theme choice persists across visits.
+10. The Bookmarks view shows matching saved articles and a count when filtered by keyword or source. Reset restores the full list.
 
 ## 12. Team Collaboration
 

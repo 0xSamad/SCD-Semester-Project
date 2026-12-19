@@ -89,10 +89,10 @@ class ArticlePage(list[Article]):
 
     @property
     def total_pages(self) -> int:
-        """Return the number of result pages reported by the API."""
+        """Return the number of pages the application can request."""
         if self.total_results <= 0:
             return 1
-        return max(1, math.ceil(self.total_results / self.page_size))
+        return min(MAX_PAGE, math.ceil(self.total_results / self.page_size))
 
     @property
     def has_previous(self) -> bool:

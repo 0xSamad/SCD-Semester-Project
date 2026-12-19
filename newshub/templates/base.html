@@ -45,9 +45,9 @@
           </a>
         </nav>
         <div class="header-actions">
-          <form class="search-form" action="{{ url_for('main.search') }}" method="get" role="search">
+          <form class="search-form" action="{{ url_for('main.search') }}" method="get" role="search" aria-label="News">
             <label class="visually-hidden" for="site-search">Search news</label>
-            <input id="site-search" type="search" name="q" value="{{ request.args.get('q', '')[:100] }}"
+            <input id="site-search" type="search" name="q" value="{{ query if request.endpoint == 'main.search' else '' }}"
                    placeholder="Search news" maxlength="100" autocomplete="off">
             <button class="search-button" type="submit">Search</button>
           </form>

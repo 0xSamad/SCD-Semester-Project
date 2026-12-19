@@ -16,24 +16,7 @@ The project is developed incrementally using software engineering principles, Gi
 - Provide links to original articles for complete news coverage.
 - Practice collaborative software development, requirements engineering, and version control.
 
-## Current Progress
-
-The first working version of the application is in place:
-
-- [x] Flask application factory and development entry point.
-- [x] NewsAPI.org integration with category mapping.
-- [x] Category navigation for Technology, Sports, Business, and World.
-- [x] Keyword-based news search with a newest-first results page.
-- [x] One-click refresh for category and search results.
-- [x] Headline cards with source, publication date, description, image, and original article links.
-- [x] Friendly messages for missing API keys, API failures, and empty results.
-- [x] Session-backed article bookmarking with a dedicated Bookmarks view.
-- [x] Previous/next pagination for category and search results.
-- [x] Suggested search topics on the empty search page.
-- [x] Bookmark reading-list export (Markdown) and clear-all controls.
-- [x] Light/dark theme toggle with a remembered preference.
-- [x] 49 unit and route tests with pytest.
-- [ ] Final UI polish and release tag.
+See the [software requirements](docs/requirements.md) and [product backlog](docs/product-backlog.md) for the semester project scope and progress.
 
 ## Technologies
 
@@ -88,7 +71,7 @@ SCD-Semester-Project/
 ### Prerequisites
 
 - Python 3.10 or newer.
-- A free NewsAPI.org developer key from <https://newsapi.org/register>.
+- A [NewsAPI.org developer key](https://newsapi.org/register) to fetch live headlines.
 
 ### 1. Create and activate a virtual environment
 
@@ -114,7 +97,7 @@ pip install -r requirements.txt
 
 ### 3. Configure the news API
 
-Copy `.env.example` to `.env` and add your key:
+Copy `.env.example` to `.env` and set `NEWS_API_KEY`.
 
 ```text
 NEWS_API_KEY=your_key_here
@@ -139,14 +122,25 @@ flask --app run.py run --debug
 ### 5. Run the tests
 
 ```bash
-pytest
+python -m pytest
 ```
+
+The tests run with sample API responses and need no NewsAPI key.
+
+### Live browser checklist
+
+Set `NEWS_PAGE_SIZE=2` in `.env` and restart the app so a category or search with at least three results shows pagination.
+
+1. Open Technology and use Next and Previous. Run a news search such as `climate` and verify that pagination and Refresh preserve the query.
+2. Bookmark two headlines from different sources. On Bookmarks, try a keyword, a source, and both together. Confirm the result count, try a keyword with no matches, and use Reset to restore the list.
+3. Switch between dark and light themes. Reload or navigate to another page after each switch to check that the preference persists.
+4. Export the reading list and confirm the Markdown includes both headlines. Test Clear all by cancelling the prompt, then accepting it and checking the empty state.
 
 ## Configuration
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `NEWS_API_KEY` | *(none)* | NewsAPI.org key; required for live headlines. |
+| `NEWS_API_KEY` | *(none)* | NewsAPI.org key for live headlines. |
 | `NEWS_PAGE_SIZE` | `12` | Number of headlines requested per page (1–100). |
 | `NEWS_REQUEST_TIMEOUT` | `10` | Timeout in seconds for each news API request. |
 
@@ -163,18 +157,19 @@ pytest
 | URL | Purpose |
 |---|---|
 | `/` | Redirects to the default Technology category. |
-| `/news/<category>` | Category headlines; add `?page=2` for later pages. |
-| `/search?q=<keyword>` | Keyword search; pagination keeps the query. |
-| `/bookmarks` | Saved articles for the current session. |
-| `/bookmarks/export` | Downloads the saved reading list as Markdown. |
+| `/news/<category>` | Category headlines with optional `page` parameter. |
+| `/search?q=<keyword>` | Keyword search with the query preserved across pages. |
+| `/bookmarks` | Saved articles for the current session, with optional `q` and `source` filters. |
+| `/bookmarks/export` | Downloads the full saved reading list as Markdown. |
 | `/bookmarks/clear` | POST-only action that removes all saved bookmarks. |
 
 ### Reader tools
 
-- **Pagination:** category and search results show Previous/Next controls when NewsAPI reports more pages. Page numbers are validated and capped so bad query strings cannot break a page.
-- **Bookmark reading list:** saved articles can be exported as `newshub-reading-list.md` or cleared in one click from the Bookmarks page.
-- **Theme toggle:** the header button switches between light and dark themes. The choice is stored in `localStorage` and applied before the page paints to avoid a flash.
-- **Suggested topics:** the empty search page offers one-click topic suggestions to get started.
+- Category and search results offer Previous and Next links when available. NewsHub accepts page numbers from 1 to 100. NewsAPI plan limits can reduce the available results.
+- On Bookmarks, filter by source or search saved titles, descriptions, and source names by keyword. You can combine both filters and reset them with one click.
+- Export downloads all saved articles as `newshub-reading-list.md`. Clear all removes all saved articles after confirmation. Both apply to the full list, even while filters are active.
+- The theme starts with your browser's preferred color scheme. The header button switches themes and saves your choice in browser storage.
+- The empty search page offers suggested topics.
 
 ### Categories and API mapping
 
@@ -210,12 +205,6 @@ The team uses Git and GitHub to collaborate on the project.
 - Review and integrate changes from team members.
 - Maintain project requirements and the product backlog as development progresses.
 - Use Git tags to mark significant project versions.
-
-## Project Status
-
-**Current phase:** Core features plus reader tools complete; preparing for final review.
-
-NewsHub now supports category browsing, keyword search, refresh controls, pagination, bookmark export/clear tools, a saved light/dark theme preference, suggested search topics, and friendly error handling, all covered by 49 automated tests. Final manual verification and a release tag remain.
 
 ## Course Information
 

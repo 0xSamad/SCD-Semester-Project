@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from newshub.news import Article, ArticlePage
+from newshub.news import MAX_PAGE, Article, ArticlePage
 
 
 def _sample_article() -> Article:
@@ -64,6 +64,26 @@ def test_category_first_page_only_shows_next_link(client, monkeypatch):
     assert 'rel="prev"' not in body
     assert 'href="/news/technology?page=2" rel="next"' in body
     assert 'href="/news/technology">Refresh</a>' in body
+
+
+def test_last_requestable_page_has_no_next_link(client, monkeypatch):
+    monkeypatch.setattr(
+        "newshub.routes.fetch_top_headlines",
+        lambda *args, **kwargs: ArticlePage(
+            [_sample_article()],
+            page=kwargs["page"],
+            page_size=5,
+            total_results=1000,
+        ),
+    )
+
+    response = client.get(f"/news/technology?page={MAX_PAGE}")
+    body = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert f"Page {MAX_PAGE} of {MAX_PAGE}" in body
+    assert 'rel="prev"' in body
+    assert 'rel="next"' not in body
 
 
 @pytest.mark.parametrize(

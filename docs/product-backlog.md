@@ -1,7 +1,6 @@
 # NewsHub — Detailed Product Backlog
 
 **Course:** Software Construction and Development
-**Project Version:** 0.2.0
 **Document Status:** Active
 **Team Members:** Abdul Samad Orakzai, Muhammad Mansoor
 
@@ -81,11 +80,9 @@ Added the second feature increment:
 - Suggested search topics on the empty search page.
 - 49 automated tests covering the news client, pagination, bookmarks, export, routes, and theme assets.
 
-Remaining work:
+## 7. Release preparation
 
-- Manual browser verification with a live API key, including pagination and both themes.
-- Final UI polish, documentation review, and release tag.
-
-## 7. Review Notes
-
-This backlog is an initial plan, not a claim that all listed tasks have been completed. The team should revise task owners, priorities, and statuses as development progresses.
+- `v0.3.0` includes bookmark keyword search, source filtering, and updated unit and route tests. PR #3 merged these changes into `main`.
+- Release polish adds visible filter labels, a clearer Remove action, mobile layouts, and keyboard focus styles. The Bookmarks filter has its own input value, and pagination stops at the last requestable page.
+- All 52 automated tests passed. Desktop and mobile Chromium checks using sample NewsAPI responses covered category and search pagination, both themes, bookmark filters, export, and removal.
+- Live NewsAPI verification is pending a developer key. Setup instructions and the live browser checklist are in the [README](../README.md#live-browser-checklist).

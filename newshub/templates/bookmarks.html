@@ -5,9 +5,8 @@
 {% block content %}
   <section class="page-heading page-heading-row">
     <div>
-      <p class="eyebrow">Saved for later</p>
       <h1>Bookmarks</h1>
-      <p class="lede">Articles you have bookmarked during this session for quick reading.</p>
+      <p class="lede">Your reading list for this session.</p>
     </div>
     <a class="button button-secondary" href="{{ url_for('main.index') }}">Browse headlines</a>
   </section>
@@ -29,22 +28,22 @@
       </div>
     </div>
 
-    <form class="bookmark-toolbar" action="{{ url_for('main.bookmarks') }}" method="get">
-      <input
-        type="search"
-        name="q"
-        value="{{ query }}"
-        placeholder="Filter saved articles..."
-        aria-label="Filter saved articles"
-      >
-      <select name="source" aria-label="Filter by source">
-        <option value="">All sources</option>
-        {% for source in sources %}
-          <option value="{{ source }}" {% if source == selected_source %}selected{% endif %}>{{ source }}</option>
-        {% endfor %}
-      </select>
+    <form class="bookmark-toolbar bookmark-filters" action="{{ url_for('main.bookmarks') }}" method="get" role="search" aria-label="Bookmarks">
+      <label>
+        Keyword
+        <input type="search" name="q" value="{{ query }}" maxlength="100" placeholder="Search saved articles">
+      </label>
+      <label>
+        Source
+        <select name="source">
+          <option value="">All sources</option>
+          {% for source in sources %}
+            <option value="{{ source }}" {% if source|lower == selected_source|lower %}selected{% endif %}>{{ source }}</option>
+          {% endfor %}
+        </select>
+      </label>
       <div class="bookmark-toolbar-actions">
-        <button class="button button-secondary" type="submit">Filter</button>
+        <button class="button" type="submit">Filter</button>
         {% if query or selected_source %}
           <a class="button button-secondary" href="{{ url_for('main.bookmarks') }}">Reset</a>
         {% endif %}
@@ -57,7 +56,7 @@
     {% else %}
       <div class="notice notice-empty">
         <h2>No matching bookmarks</h2>
-        <p>Try a different keyword or <a href="{{ url_for('main.bookmarks') }}">reset the filters</a>.</p>
+        <p>Try a different keyword or source.</p>
       </div>
     {% endif %}
   {% else %}

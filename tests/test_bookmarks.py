@@ -228,6 +228,7 @@ def test_bookmarks_page_filters_by_query_and_source(client):
     assert "AI Chips Breakthrough" in query_body
     assert "Derby Match Report" not in query_body
     assert "Showing 1 of 2 saved articles." in query_body
+    assert 'id="site-search" type="search" name="q" value=""' in query_body
 
     by_source = client.get("/bookmarks?source=Sports%20Desk")
     source_body = by_source.get_data(as_text=True)
