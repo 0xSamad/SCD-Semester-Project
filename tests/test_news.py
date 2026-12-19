@@ -268,3 +268,57 @@ def test_fetch_results_handles_missing_total_results(sample_payload):
     assert page.total_pages == 1
     assert page.has_previous is True
     assert page.has_next is False
+
+
+@pytest.mark.parametrize("category", ["technology", "world"])
+def test_world_news_api_category_page(category):
+    session = FakeSession(FakeResponse({
+        "available": 8,
+        "news": [
+            {
+                "title": "World News headline",
+                "url": "https://www.example.org/story",
+                "summary": "A short summary.",
+                "image": "https://www.example.org/photo.jpg",
+                "publish_date": "2026-12-14 10:30:00",
+            },
+            {"title": "Article with a missing host", "url": "https:///story"},
+        ],
+    }))
+
+    page = news.fetch_top_headlines(
+        category, provider="worldnewsapi", api_key="world-test-key", page=2, page_size=3,
+        session=session,
+    )
+
+    assert len(page) == 1
+    assert page.total_pages == 3
+    assert page.has_next
+    assert page[0].source == "example.org"
+    assert page[0].description == "A short summary."
+    assert page[0].image_url == "https://www.example.org/photo.jpg"
+    assert page[0].published_at.tzinfo == timezone.utc
+
+    call = session.calls[0]
+    assert call["url"] == news.WORLD_NEWS_SEARCH_ENDPOINT
+    assert call["kwargs"]["headers"]["x-api-key"] == "world-test-key"
+    assert call["kwargs"]["allow_redirects"] is False
+    expected_params = {
+        "language": "en",
+        "sort": "publish-time",
+        "sort-direction": "DESC",
+        "offset": 3,
+        "number": 3,
+    }
+    if category != "world":
+        expected_params["categories"] = category
+    assert call["kwargs"]["params"] == expected_params
+
+
+def test_world_news_api_rate_limit_has_friendly_message():
+    session = FakeSession(FakeResponse({"message": "rate limited"}, status_code=429))
+
+    with pytest.raises(news.NewsServiceError, match="too many requests"):
+        news.fetch_search_results(
+            "earthquake", provider="worldnewsapi", api_key="world-test-key", session=session
+        )

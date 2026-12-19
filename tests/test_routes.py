@@ -158,3 +158,42 @@ def test_unknown_page_returns_404(client):
 
     assert response.status_code == 404
     assert "Page not found" in response.get_data(as_text=True)
+
+
+def test_world_news_api_search_uses_only_its_own_key_and_preserves_query(client, app, monkeypatch):
+    app.config.update(NEWS_PROVIDER="worldnewsapi", WORLD_NEWS_API_KEY="world-test-key")
+    expected_result = {
+        "available": 20,
+        "news": [{"title": "Earthquake report", "url": "https://example.org/earthquake"}],
+    }
+
+    class WorldResponse:
+        status_code = 200
+
+        def json(self):
+            return expected_result
+
+    def get(url, *, params, headers, **kwargs):
+        assert url == "https://api.worldnewsapi.com/search-news"
+        assert params["text"] == "earthquake"
+        assert params["offset"] == 5
+        assert headers["x-api-key"] == "world-test-key"
+        return WorldResponse()
+
+    monkeypatch.setattr("newshub.news.requests.get", get)
+
+    body = client.get("/search?q=earthquake&page=2").get_data(as_text=True)
+    assert "Earthquake report" in body
+    assert "Page 2 of 4" in body
+    assert 'href="/search?q=earthquake&amp;page=3" rel="next"' in body
+    assert "worldnewsapi.com" in body
+    assert "world-test-key" not in body
+
+
+def test_world_news_api_with_missing_key_shows_setup_instructions(client, app):
+    app.config.update(NEWS_PROVIDER="worldnewsapi", WORLD_NEWS_API_KEY="")
+
+    body = client.get("/news/technology").get_data(as_text=True)
+    assert "World News API key is not configured" in body
+    assert "WORLD_NEWS_API_KEY" in body
+    assert "newsapi.org/register" not in body

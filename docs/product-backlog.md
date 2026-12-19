@@ -85,4 +85,10 @@ Added the second feature increment:
 - `v0.3.0` includes bookmark keyword search, source filtering, and updated unit and route tests. PR #3 merged these changes into `main`.
 - Release polish adds visible filter labels, a clearer Remove action, mobile layouts, and keyboard focus styles. The Bookmarks filter has its own input value, and pagination stops at the last requestable page.
 - All 52 automated tests passed. Desktop and mobile Chromium checks using sample NewsAPI responses covered category and search pagination, both themes, bookmark filters, export, and removal.
-- Live NewsAPI verification is pending a developer key. Setup instructions and the live browser checklist are in the [README](../README.md#live-browser-checklist).
+- The `v1.0.0` tag was published after the sample-response checks.
+
+## 8. Live verification with World News API
+
+- Added World News API as an optional provider on `main`. Setup instructions are in the [README](../README.md#3-configure-the-news-api).
+- Live desktop and mobile Chromium checks covered all four category feeds, category and keyword search pagination, theme persistence, and filtering bookmarks saved from two different publishers. Export, removal, and clear confirmation also passed.
+- All 57 automated tests passed. The default NewsAPI.org provider was checked in Chromium with sample responses. Live NewsAPI.org verification still requires a developer key for that provider.

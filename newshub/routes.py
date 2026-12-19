@@ -27,6 +27,7 @@ from .news import (
     CATEGORIES,
     MAX_PAGE,
     Article,
+    NewsConfigurationError,
     NewsError,
     _clean_text,
     _is_http_url,
@@ -45,6 +46,23 @@ SUGGESTED_TOPICS = (
     "Champions League",
     "Space exploration",
 )
+
+
+def _news_options() -> dict:
+    """Select the configured provider and its own credentials."""
+    config = current_app.config
+    provider = config["NEWS_PROVIDER"]
+    key_names = {"newsapi": "NEWS_API_KEY", "worldnewsapi": "WORLD_NEWS_API_KEY"}
+    if provider not in key_names:
+        raise NewsConfigurationError(
+            "Set NEWS_PROVIDER to newsapi or worldnewsapi in your .env file."
+        )
+    return {
+        "provider": provider,
+        "api_key": config[key_names[provider]],
+        "page_size": config["NEWS_PAGE_SIZE"],
+        "timeout": config["NEWS_REQUEST_TIMEOUT"],
+    }
 
 
 def _parse_page(raw_page: str | None) -> int:
@@ -133,10 +151,8 @@ def category(category: str):
     try:
         articles = fetch_top_headlines(
             category,
-            api_key=current_app.config.get("NEWS_API_KEY", ""),
-            page_size=current_app.config.get("NEWS_PAGE_SIZE", 12),
             page=page,
-            timeout=current_app.config.get("NEWS_REQUEST_TIMEOUT", 10),
+            **_news_options(),
         )
     except NewsError as exc:
         error_message = str(exc)
@@ -163,10 +179,8 @@ def search():
         try:
             articles = fetch_search_results(
                 query,
-                api_key=current_app.config.get("NEWS_API_KEY", ""),
-                page_size=current_app.config.get("NEWS_PAGE_SIZE", 12),
                 page=page,
-                timeout=current_app.config.get("NEWS_REQUEST_TIMEOUT", 10),
+                **_news_options(),
             )
         except NewsError as exc:
             error_message = str(exc)

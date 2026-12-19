@@ -67,7 +67,13 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <p>NewsHub — Software Construction and Development semester project.</p>
-      <p>Headlines provided by <a href="https://newsapi.org" target="_blank" rel="noopener noreferrer">NewsAPI.org</a>.</p>
+      <p>Headlines provided by
+        {% if config.NEWS_PROVIDER == 'worldnewsapi' %}
+          <a href="https://worldnewsapi.com" target="_blank" rel="noopener noreferrer">World News API</a>.
+        {% else %}
+          <a href="https://newsapi.org" target="_blank" rel="noopener noreferrer">NewsAPI.org</a>.
+        {% endif %}
+      </p>
     </div>
   </footer>
 </body>

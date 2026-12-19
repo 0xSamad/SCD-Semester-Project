@@ -11,6 +11,7 @@ def app():
     return create_app(
         {
             "TESTING": True,
+            "NEWS_PROVIDER": "newsapi",
             "NEWS_API_KEY": "test-key",
             "NEWS_PAGE_SIZE": 5,
             "NEWS_REQUEST_TIMEOUT": 3,

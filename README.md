@@ -71,7 +71,7 @@ SCD-Semester-Project/
 ### Prerequisites
 
 - Python 3.10 or newer.
-- A [NewsAPI.org developer key](https://newsapi.org/register) to fetch live headlines.
+- An API key for [NewsAPI.org](https://newsapi.org/register) or [World News API](https://worldnewsapi.com/docs/authentication/) to fetch live headlines.
 
 ### 1. Create and activate a virtual environment
 
@@ -97,10 +97,17 @@ pip install -r requirements.txt
 
 ### 3. Configure the news API
 
-Copy `.env.example` to `.env` and set `NEWS_API_KEY`.
+Copy `.env.example` to `.env`. For the default NewsAPI.org provider, set `NEWS_API_KEY`.
 
 ```text
 NEWS_API_KEY=your_key_here
+```
+
+To use World News API, set the provider and its own key.
+
+```text
+NEWS_PROVIDER=worldnewsapi
+WORLD_NEWS_API_KEY=your_key_here
 ```
 
 The `.env` file is ignored by Git. API keys must never be committed to the repository.
@@ -140,14 +147,16 @@ Set `NEWS_PAGE_SIZE=2` in `.env` and restart the app so a category or search wit
 
 | Variable | Default | Purpose |
 |---|---|---|
+| `NEWS_PROVIDER` | `newsapi` | Selects `newsapi` or `worldnewsapi`. |
 | `NEWS_API_KEY` | *(none)* | NewsAPI.org key for live headlines. |
+| `WORLD_NEWS_API_KEY` | *(none)* | World News API key for live headlines. |
 | `NEWS_PAGE_SIZE` | `12` | Number of headlines requested per page (1–100). |
 | `NEWS_REQUEST_TIMEOUT` | `10` | Timeout in seconds for each news API request. |
 
 ## How It Works
 
-1. `newshub/news.py` validates the category or search query, requests the matching NewsAPI.org endpoint, and normalizes each article into an `Article` object. Results come back as an `ArticlePage` list with page metadata.
-2. Keyword searches use the NewsAPI.org everything endpoint, sorted newest first.
+1. `newshub/news.py` validates the category or search query, calls the configured provider, and normalizes its response into an `ArticlePage` list with page metadata.
+2. Keyword searches return results newest first.
 3. `newshub/routes.py` serves the category, search, and bookmark pages.
 4. The templates render a responsive card grid. Articles without images receive a category placeholder, and unusable articles are skipped.
 5. API and configuration errors are caught at the route boundary and displayed as friendly notices.
@@ -165,7 +174,7 @@ Set `NEWS_PAGE_SIZE=2` in `.env` and restart the app so a category or search wit
 
 ### Reader tools
 
-- Category and search results offer Previous and Next links when available. NewsHub accepts page numbers from 1 to 100. NewsAPI plan limits can reduce the available results.
+- Category and search results offer Previous and Next links when available. NewsHub accepts page numbers from 1 to 100. Provider plan limits can reduce the available results.
 - On Bookmarks, filter by source or search saved titles, descriptions, and source names by keyword. You can combine both filters and reset them with one click.
 - Export downloads all saved articles as `newshub-reading-list.md`. Clear all removes all saved articles after confirmation. Both apply to the full list, even while filters are active.
 - The theme starts with your browser's preferred color scheme. The header button switches themes and saves your choice in browser storage.
@@ -173,19 +182,20 @@ Set `NEWS_PAGE_SIZE=2` in `.env` and restart the app so a category or search wit
 
 ### Categories and API mapping
 
-| NewsHub URL | Display name | NewsAPI category |
-|---|---|---|
-| `/news/technology` | Technology | `technology` |
-| `/news/sports` | Sports | `sports` |
-| `/news/business` | Business | `business` |
-| `/news/world` | World | `general` |
+| NewsHub URL | Display name | NewsAPI.org category | World News API category |
+|---|---|---|---|
+| `/news/technology` | Technology | `technology` | `technology` |
+| `/news/sports` | Sports | `sports` | `sports` |
+| `/news/business` | Business | `business` | `business` |
+| `/news/world` | World | `general` | All categories |
 
 Search is available at `/search?q=<keyword>` or through the search box in the header.
 
 ### News API notes
 
 - NewsHub uses the [NewsAPI.org](https://newsapi.org) top-headlines endpoint for categories and the everything endpoint for keyword search.
-- The free developer plan is intended for development and has request limits. Total result counts and available pages depend on the plan.
+- World News API uses its search endpoint for category feeds and keyword searches. World shows recent English-language articles across categories. Bookmarks use the article's hostname as the source. Keyword searches require at least three characters. [World News API search docs](https://worldnewsapi.com/docs/search-news/)
+- Result counts, available pages, and request quotas depend on your provider and plan.
 - If the key is missing, the application explains how to configure it instead of failing with a traceback.
 
 ## Team Members
