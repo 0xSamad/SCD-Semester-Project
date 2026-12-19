@@ -16,8 +16,10 @@ from flask import (
 )
 
 from .bookmarks import (
+    bookmark_sources,
     bookmarks_to_markdown,
     clear_bookmarks,
+    filter_bookmarks,
     get_bookmarks,
     toggle_bookmark,
 )
@@ -181,12 +183,25 @@ def search():
 
 @bp.get("/bookmarks")
 def bookmarks():
-    """Display articles saved by the user for later reading."""
+    """Display articles saved by the user, with optional keyword/source filtering."""
     saved_articles = get_bookmarks(session)
+    query = request.args.get("q", "").strip()[:MAX_QUERY_LENGTH]
+    selected_source = request.args.get("source", "").strip()
+    sources = bookmark_sources(saved_articles)
+    filtered_articles = filter_bookmarks(
+        saved_articles,
+        query=query,
+        source=selected_source,
+    )
+
     return render_template(
         "bookmarks.html",
         active_page="bookmarks",
-        articles=saved_articles,
+        articles=filtered_articles,
+        total_count=len(saved_articles),
+        sources=sources,
+        query=query,
+        selected_source=selected_source,
     )
 
 

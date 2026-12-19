@@ -29,6 +29,31 @@ def bookmarked_urls(session_store: MutableMapping[str, object]) -> set[str]:
     """Return the set of URLs currently bookmarked in the session."""
     return {article.url for article in get_bookmarks(session_store)}
 
+def bookmark_sources(articles: list[Article]) -> list[str]:
+    """Return sorted unique source names from a list of bookmarked articles."""
+    unique = {article.source for article in articles if article.source}
+    return sorted(unique, key=str.lower)
+
+
+def filter_bookmarks(
+    articles: list[Article],
+    query: str = "",
+    source: str = "",
+) -> list[Article]:
+    """Filter bookmarked articles by keyword and/or exact source name."""
+    normalized_query = " ".join(query.lower().split())
+    normalized_source = source.strip().lower()
+
+    results: list[Article] = []
+    for article in articles:
+        if normalized_source and article.source.lower() != normalized_source:
+            continue
+        if normalized_query:
+            haystack = f"{article.title} {article.description} {article.source}".lower()
+            if normalized_query not in haystack:
+                continue
+        results.append(article)
+    return results
 
 def clear_bookmarks(session_store: MutableMapping[str, object]) -> None:
     """Remove every bookmarked article from the session."""

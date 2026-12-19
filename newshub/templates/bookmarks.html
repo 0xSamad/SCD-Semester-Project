@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Bookmarks — NewsHub{% endblock %}
+{% block title %}Bookmarks - NewsHub{% endblock %}
 
 {% block content %}
   <section class="page-heading page-heading-row">
@@ -12,10 +12,14 @@
     <a class="button button-secondary" href="{{ url_for('main.index') }}">Browse headlines</a>
   </section>
 
-  {% if articles %}
+  {% if total_count %}
     <div class="bookmark-toolbar">
       <p class="bookmark-toolbar-text">
-        {{ articles|length }} saved article{{ '' if articles|length == 1 else 's' }} in this session.
+        {% if query or selected_source %}
+          Showing {{ articles|length }} of {{ total_count }} saved article{{ '' if total_count == 1 else 's' }}.
+        {% else %}
+          {{ total_count }} saved article{{ '' if total_count == 1 else 's' }} in this session.
+        {% endif %}
       </p>
       <div class="bookmark-toolbar-actions">
         <a class="button button-secondary" href="{{ url_for('main.export_bookmarks') }}">Export reading list</a>
@@ -24,8 +28,38 @@
         </form>
       </div>
     </div>
-    {% set placeholder_label = "Saved" %}
-    {% include "_article_grid.html" %}
+
+    <form class="bookmark-toolbar" action="{{ url_for('main.bookmarks') }}" method="get">
+      <input
+        type="search"
+        name="q"
+        value="{{ query }}"
+        placeholder="Filter saved articles..."
+        aria-label="Filter saved articles"
+      >
+      <select name="source" aria-label="Filter by source">
+        <option value="">All sources</option>
+        {% for source in sources %}
+          <option value="{{ source }}" {% if source == selected_source %}selected{% endif %}>{{ source }}</option>
+        {% endfor %}
+      </select>
+      <div class="bookmark-toolbar-actions">
+        <button class="button button-secondary" type="submit">Filter</button>
+        {% if query or selected_source %}
+          <a class="button button-secondary" href="{{ url_for('main.bookmarks') }}">Reset</a>
+        {% endif %}
+      </div>
+    </form>
+
+    {% if articles %}
+      {% set placeholder_label = "Saved" %}
+      {% include "_article_grid.html" %}
+    {% else %}
+      <div class="notice notice-empty">
+        <h2>No matching bookmarks</h2>
+        <p>Try a different keyword or <a href="{{ url_for('main.bookmarks') }}">reset the filters</a>.</p>
+      </div>
+    {% endif %}
   {% else %}
     <div class="notice notice-empty">
       <h2>No bookmarked articles yet</h2>
