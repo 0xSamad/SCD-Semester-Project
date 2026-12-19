@@ -33,10 +33,11 @@ This document breaks the initial NewsHub requirements into manageable developmen
 | PB-12 | Test category selection, article links, and error handling | Must Have | All members | Done |
 | PB-13 | Add optional article bookmarking | Could Have | Muhammad Mansoor | Done |
 | PB-14 | Update README with installation and run instructions | Must Have | All members | Done |
-| PB-15 | Review the final changes and prepare a release tag | Should Have | All members | In Progress |
+| PB-15 | Review the final changes and prepare a release tag | Should Have | All members | Done |
 | PB-16 | Add previous/next pagination for category and search results | Should Have | Abdul Samad | Done |
 | PB-17 | Add bookmark reading-list export and clear-all controls | Could Have | Abdul Samad | Done |
 | PB-18 | Add light/dark theme toggle and suggested search topics | Could Have | Abdul Samad | Done |
+| PB-19 | Add keyword search and source filtering on Bookmarks page | Could Have | Muhammad Mansoor | Done |
 
 *Note: Suggested owners and statuses must be confirmed by the team. Change a status to Done only after the task has actually been completed.*
 

@@ -4,7 +4,11 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from newshub.bookmarks import bookmarks_to_markdown
+from newshub.bookmarks import (
+    bookmark_sources,
+    bookmarks_to_markdown,
+    filter_bookmarks,
+)
 from newshub.news import Article
 
 
@@ -172,3 +176,64 @@ def test_clear_all_bookmarks_empties_the_reading_list(client):
     assert "No bookmarked articles yet" in body
     assert "Bookmarks (2)" not in body
     assert "Export reading list" not in body
+
+
+def test_filter_bookmarks_by_keyword_and_source():
+    articles = [
+        Article(
+            title="Python 3.15 Released",
+            source="Tech Daily",
+            url="https://example.com/python",
+            description="Faster interpreter improvements.",
+        ),
+        Article(
+            title="Champions League Final",
+            source="Sports Desk",
+            url="https://example.com/football",
+            description="Match preview and lineups.",
+        ),
+    ]
+
+    assert bookmark_sources(articles) == ["Sports Desk", "Tech Daily"]
+    assert [a.url for a in filter_bookmarks(articles, query="python")] == [
+        "https://example.com/python"
+    ]
+    assert [a.url for a in filter_bookmarks(articles, source="Sports Desk")] == [
+        "https://example.com/football"
+    ]
+    assert filter_bookmarks(articles, query="python", source="Sports Desk") == []
+
+
+def test_bookmarks_page_filters_by_query_and_source(client):
+    client.post(
+        "/bookmarks/toggle",
+        data={
+            **_saved_article_payload("https://example.com/tech-1"),
+            "title": "AI Chips Breakthrough",
+            "source": "Tech Daily",
+        },
+    )
+    client.post(
+        "/bookmarks/toggle",
+        data={
+            **_saved_article_payload("https://example.com/sports-1"),
+            "title": "Derby Match Report",
+            "source": "Sports Desk",
+        },
+    )
+
+    by_query = client.get("/bookmarks?q=chips")
+    query_body = by_query.get_data(as_text=True)
+    assert by_query.status_code == 200
+    assert "AI Chips Breakthrough" in query_body
+    assert "Derby Match Report" not in query_body
+    assert "Showing 1 of 2 saved articles." in query_body
+
+    by_source = client.get("/bookmarks?source=Sports%20Desk")
+    source_body = by_source.get_data(as_text=True)
+    assert by_source.status_code == 200
+    assert "Derby Match Report" in source_body
+    assert "AI Chips Breakthrough" not in source_body
+
+    no_match = client.get("/bookmarks?q=nonexistent")
+    assert "No matching bookmarks" in no_match.get_data(as_text=True)
